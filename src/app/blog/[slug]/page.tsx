@@ -4,11 +4,11 @@ import { notFound } from "next/navigation";
 import { ArrowLeft } from "lucide-react";
 import Breadcrumbs from "@/components/Breadcrumbs";
 import PostCard, { PostMeta } from "@/components/blog/PostCard";
-import { categoryLabel } from "@/lib/blog";
+import { categoryLabel, postImage } from "@/lib/blog";
 import { getPublishedPost, getPublishedPosts } from "@/lib/blog-data";
 import { renderMarkdown } from "@/lib/markdown";
 import { normalizeTitle } from "@/lib/seo";
-import { SITE_NAME, SITE_URL, OG_IMAGE, LOGO_PATH, absoluteUrl } from "@/lib/site";
+import { SITE_NAME, SITE_URL, LOGO_PATH, absoluteUrl } from "@/lib/site";
 
 export const revalidate = 300;
 
@@ -20,7 +20,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (!post) return { title: "Post not found", robots: { index: false } };
 
   const title = normalizeTitle(post.title);
-  const image = post.coverImage || OG_IMAGE;
+  const image = postImage(post);
   const path = `/blog/${post.slug}`;
   return {
     title,
@@ -61,7 +61,7 @@ export default async function BlogPostPage({ params }: Props) {
     "@type": "BlogPosting",
     headline: post.title,
     description: post.excerpt,
-    image: [/^https?:/i.test(post.coverImage ?? "") ? post.coverImage : absoluteUrl(post.coverImage || OG_IMAGE)],
+    image: [/^https?:/i.test(postImage(post)) ? postImage(post) : absoluteUrl(postImage(post))],
     datePublished: post.publishedAt,
     dateModified: post.updatedAt ?? post.publishedAt,
     author: { "@type": "Organization", name: post.author, url: SITE_URL },
@@ -90,12 +90,10 @@ export default async function BlogPostPage({ params }: Props) {
           <p className="mt-4 text-sm font-medium text-text">By {post.author}</p>
         </header>
 
-        {post.coverImage && (
-          <div className="mx-auto mt-10 max-w-5xl overflow-hidden rounded-2xl border border-border bg-surface-muted">
-            {/* eslint-disable-next-line @next/next/no-img-element -- cover images are arbitrary URLs entered in the admin */}
-            <img src={post.coverImage} alt="" className="aspect-[16/9] w-full object-cover" />
-          </div>
-        )}
+        <div className="mx-auto mt-10 max-w-5xl overflow-hidden rounded-2xl border border-border bg-band">
+          {/* eslint-disable-next-line @next/next/no-img-element -- admin-entered URLs or the generated cover */}
+          <img src={postImage(post)} alt="" className="aspect-[1200/630] w-full object-cover" />
+        </div>
 
         <div className="blog-prose mx-auto mt-10 max-w-3xl" dangerouslySetInnerHTML={{ __html: renderMarkdown(post.content) }} />
 

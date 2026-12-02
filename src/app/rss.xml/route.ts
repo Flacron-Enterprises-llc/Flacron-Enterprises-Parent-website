@@ -1,7 +1,7 @@
-import { categoryLabel, isBlogCategory, postSummary } from "@/lib/blog";
+import { categoryLabel, isBlogCategory, postImage, postSummary } from "@/lib/blog";
 import { getPublishedPosts } from "@/lib/blog-data";
 import { renderMarkdown } from "@/lib/markdown";
-import { SITE_NAME, SITE_DESCRIPTION, LOGO_PATH, OG_IMAGE, absoluteUrl } from "@/lib/site";
+import { SITE_NAME, SITE_DESCRIPTION, LOGO_PATH, absoluteUrl } from "@/lib/site";
 
 /**
  * Central RSS 2.0 feed: https://flacronenterprises.com/rss.xml
@@ -63,7 +63,7 @@ export async function GET(request: Request) {
     .map((post) => {
       const link = absoluteUrl(`/blog/${post.slug}`);
       const guid = post.guid || link;
-      const image = toAbsolute(post.coverImage || OG_IMAGE);
+      const image = toAbsolute(postImage(post));
       const categories = [...new Set([categoryLabel(post.category), ...post.tags])]
         .map((c) => `      <category>${xml(c)}</category>`)
         .join("\n");

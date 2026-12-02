@@ -20,7 +20,9 @@ export default function AuthSplitLayout({ children }: { children: React.ReactNod
         <div aria-hidden className="grid-lines pointer-events-none absolute inset-0 -z-10" />
 
         <div>
-          <Link href="/" className="inline-flex items-baseline gap-2 rounded-md">
+          <Link href="/" className="inline-flex items-center gap-2.5 rounded-md">
+            {/* eslint-disable-next-line @next/next/no-img-element -- official FE mark, tiny local image */}
+            <img src="/brand/fe-mark-dark-128.png" alt="" width={32} height={35} className="h-9 w-auto" />
             <span className="font-display text-2xl font-bold tracking-[0.04em] text-white">FLACRON</span>
             <span className="text-sm font-medium text-[#ffb08a]">AI Engine</span>
           </Link>
@@ -48,7 +50,11 @@ export default function AuthSplitLayout({ children }: { children: React.ReactNod
 
       {/* Right — form panel */}
       <div className="flex min-h-screen flex-col justify-center bg-surface px-4 py-12 sm:px-6 lg:px-12 xl:px-20">
-        <div className="mx-auto mb-8 w-full max-w-sm text-center lg:hidden">
+        <div className="mx-auto mb-8 flex w-full max-w-sm items-center justify-center gap-2 lg:hidden">
+          {/* eslint-disable-next-line @next/next/no-img-element -- official FE mark, both theme variants */}
+          <img src="/brand/fe-mark-128.png" alt="" width={30} height={33} className="h-8 w-auto dark:hidden" />
+          {/* eslint-disable-next-line @next/next/no-img-element -- official FE mark, both theme variants */}
+          <img src="/brand/fe-mark-dark-128.png" alt="" width={30} height={33} className="hidden h-8 w-auto dark:block" />
           <span className="font-display text-2xl font-bold tracking-[0.04em] text-text">FLACRON</span>
           <span className="ml-2 text-sm font-medium text-text-muted">AI Engine</span>
         </div>

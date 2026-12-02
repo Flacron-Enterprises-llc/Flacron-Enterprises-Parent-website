@@ -69,7 +69,7 @@ export default function BlogPostForm({ initial }: { initial?: BlogPost }) {
   }
 
   return (
-    <div className="p-4 sm:p-8 max-w-5xl mx-auto">
+    <div className="mx-auto w-full max-w-[1440px] p-4 sm:p-6 lg:p-8">
       <div className="flex flex-wrap items-center justify-between gap-3 mb-6">
         <div className="flex items-center gap-3">
           <Link href="/admin/blog" className="p-2 rounded-lg text-slate-500 hover:bg-slate-100"><ArrowLeft size={18} /></Link>
@@ -105,7 +105,7 @@ export default function BlogPostForm({ initial }: { initial?: BlogPost }) {
 
       {error && <div className="mb-4 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-600">{error}</div>}
 
-      <div className="grid gap-6 lg:grid-cols-[1fr_300px]">
+      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_320px] 2xl:grid-cols-[minmax(0,1fr)_360px]">
         {/* Main */}
         <div className="space-y-5 bg-white rounded-xl border border-slate-200 p-5 sm:p-6">
           <div>

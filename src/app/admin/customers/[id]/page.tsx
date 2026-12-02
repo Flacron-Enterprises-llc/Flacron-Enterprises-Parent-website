@@ -32,7 +32,7 @@ export default function AdminCustomerDetailPage() {
   if (!data || "error" in data) return <div className="p-8 text-sm text-slate-400">Customer not found.</div>;
 
   return (
-    <div className="p-4 sm:p-8 max-w-5xl mx-auto">
+    <div className="mx-auto w-full max-w-[1440px] p-4 sm:p-6 lg:p-8">
       <Link href="/admin/customers" className="mb-4 inline-flex items-center gap-1.5 text-sm text-slate-500 hover:text-slate-800">
         <ArrowLeft size={14} /> Back to customers
       </Link>

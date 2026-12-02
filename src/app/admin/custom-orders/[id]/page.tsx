@@ -39,7 +39,7 @@ export default function AdminCustomOrderDetailPage() {
   const invoiceHref = `/admin/invoices/new?name=${encodeURIComponent(order.name)}&email=${encodeURIComponent(order.email)}&company=${encodeURIComponent(order.company)}&customOrderId=${order.id}`;
 
   return (
-    <div className="p-4 sm:p-8 max-w-3xl mx-auto">
+    <div className="mx-auto w-full max-w-[1440px] p-4 sm:p-6 lg:p-8">
       <Link href="/admin/custom-orders" className="mb-4 inline-flex items-center gap-1.5 text-sm text-slate-500 hover:text-slate-800">
         <ArrowLeft size={14} /> Back to custom orders
       </Link>

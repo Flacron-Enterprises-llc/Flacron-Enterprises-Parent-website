@@ -8,7 +8,6 @@ import {
   AppWindow,
   Navigation,
   LogOut,
-  Database,
   Menu,
   X,
   Inbox,
@@ -82,12 +81,6 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
     router.push("/admin/login");
   }
 
-  async function handleSeed() {
-    if (!confirm("Import the built-in app list into Firebase? Existing apps with the same slug are overwritten.")) return;
-    await fetch("/api/admin/seed", { method: "POST" });
-    window.location.reload();
-  }
-
   const sidebarContent = (
     <>
       {/* Brand */}
@@ -106,7 +99,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
       </div>
 
       {/* Nav */}
-      <nav className="flex-1 space-y-6 overflow-y-auto px-3 pb-4 pt-2">
+      <nav className="admin-scroll flex-1 space-y-5 overflow-y-auto px-3 pb-3 pt-1">
         {navGroups.map((group) => (
           <div key={group.label}>
             <p className="mb-1.5 px-3 text-[11px] font-semibold uppercase tracking-[0.12em] text-slate-500">{group.label}</p>
@@ -119,7 +112,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
                       href={href}
                       onClick={() => setSidebarOpen(false)}
                       aria-current={active ? "page" : undefined}
-                      className={`group relative flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors ${
+                      className={`group relative flex items-center gap-3 rounded-lg px-3 py-[7px] text-sm font-medium transition-colors ${
                         active ? "bg-white/10 text-white" : "text-slate-400 hover:bg-white/5 hover:text-white"
                       }`}
                     >
@@ -145,12 +138,6 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
         >
           <ExternalLink size={16} /> View website
         </a>
-        <button
-          onClick={handleSeed}
-          className="flex w-full items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-slate-400 transition-colors hover:bg-white/5 hover:text-white"
-        >
-          <Database size={16} /> Import apps
-        </button>
         <button
           onClick={handleLogout}
           className="flex w-full items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-slate-400 transition-colors hover:bg-red-500/10 hover:text-red-300"
@@ -199,7 +186,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
           </a>
         </header>
 
-        <main className="app-main flex-1 overflow-y-auto">{children}</main>
+        <main className="app-main admin-scroll flex-1 overflow-y-auto">{children}</main>
       </div>
     </div>
   );

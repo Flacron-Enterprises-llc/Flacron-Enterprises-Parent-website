@@ -131,12 +131,12 @@ export default function BlogPostForm({ initial }: { initial?: BlogPost }) {
               />
             </div>
             {slugChanged && (
-              <p className="mt-1.5 text-xs text-amber-600">Changing the slug breaks old links, and the RSS feed (and LinkedIn automation) will treat it as a new post.</p>
+              <p className="mt-1.5 text-xs text-amber-600">Changing the slug breaks old links to this post. It will not be re-posted to LinkedIn.</p>
             )}
           </div>
           <div>
             <label className={label}>
-              Summary <span className="font-normal text-slate-400">— shown on cards, in search results and as the LinkedIn post text ({post.excerpt.length}/300)</span>
+              Summary <span className="font-normal text-slate-400">— the LinkedIn post text, cards and search results. Left empty, the start of the article is used ({post.excerpt.length}/300)</span>
             </label>
             <textarea className={input} rows={3} maxLength={300} value={post.excerpt} onChange={(e) => set("excerpt", e.target.value)} />
           </div>
@@ -208,7 +208,7 @@ export default function BlogPostForm({ initial }: { initial?: BlogPost }) {
               // eslint-disable-next-line @next/next/no-img-element -- admin preview of an arbitrary URL
               <img src={post.coverImage} alt="" className="mt-3 aspect-[1200/630] w-full rounded-lg object-cover bg-slate-100" />
             )}
-            <p className="mt-1.5 text-xs text-slate-400">Used on the blog, in link previews and as the image of the LinkedIn post.</p>
+            <p className="mt-1.5 text-xs text-slate-400">Used on the blog, in link previews and as the image of the LinkedIn post. Left empty, the Flacron default image is used.</p>
           </div>
         </div>
       </div>

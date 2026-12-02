@@ -1,4 +1,4 @@
-import { categoryLabel, isBlogCategory } from "@/lib/blog";
+import { categoryLabel, isBlogCategory, postSummary } from "@/lib/blog";
 import { getPublishedPosts } from "@/lib/blog-data";
 import { renderMarkdown } from "@/lib/markdown";
 import { SITE_NAME, SITE_DESCRIPTION, LOGO_PATH, OG_IMAGE, absoluteUrl } from "@/lib/site";
@@ -62,18 +62,19 @@ export async function GET(request: Request) {
   const items = posts
     .map((post) => {
       const link = absoluteUrl(`/blog/${post.slug}`);
+      const guid = post.guid || link;
       const image = toAbsolute(post.coverImage || OG_IMAGE);
       const categories = [...new Set([categoryLabel(post.category), ...post.tags])]
         .map((c) => `      <category>${xml(c)}</category>`)
         .join("\n");
       return `    <item>
-      <title>${xml(post.title)}</title>
+      <title>${xml(post.title.replace(/\s+/g, " ").trim())}</title>
       <link>${xml(link)}</link>
-      <guid isPermaLink="true">${xml(link)}</guid>
+      <guid isPermaLink="${guid === link}">${xml(guid)}</guid>
       <pubDate>${new Date(post.publishedAt).toUTCString()}</pubDate>
       <dc:creator>${xml(post.author)}</dc:creator>
 ${categories}
-      <description>${xml(post.excerpt)}</description>
+      <description>${xml(postSummary(post))}</description>
       <content:encoded>${cdata(renderMarkdown(post.content, { absolute: true }))}</content:encoded>
       <enclosure url="${xml(image)}" length="0" type="${imageType(image)}" />
       <media:content url="${xml(image)}" medium="image" type="${imageType(image)}" />

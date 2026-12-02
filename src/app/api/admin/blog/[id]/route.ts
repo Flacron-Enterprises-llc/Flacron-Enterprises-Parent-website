@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { getDb } from "@/lib/firebase-server";
 import { isAdminRequest } from "@/lib/admin-auth";
 import { BLOG_COLLECTION } from "@/lib/blog";
-import { parsePost, revalidateBlog } from "@/lib/blog-admin";
+import { newGuid, parsePost, revalidateBlog } from "@/lib/blog-admin";
 
 type Ctx = { params: Promise<{ id: string }> };
 
@@ -22,17 +22,22 @@ export async function PUT(request: NextRequest, { params }: Ctx) {
   if (typeof post === "string") return NextResponse.json({ error: post }, { status: 400 });
 
   const col = getDb().collection(BLOG_COLLECTION);
+  const existing = await col.doc(id).get();
+  if (!existing.exists) return NextResponse.json({ error: "Not found" }, { status: 404 });
+  // The RSS guid never changes, so editing (even renaming the slug) never re-posts the article to LinkedIn.
+  const guid = (existing.get("guid") as string | undefined) || newGuid(id);
+  const saved = { ...post, guid };
+
   if (post.slug !== id) {
-    // Renamed slug: the doc id is the slug, so move it. Note the RSS <guid> changes too, so feed readers
-    // (and the LinkedIn automation) will treat it as a new post — the editor warns about this.
+    // Renamed slug: the doc id is the slug, so move it (old links break; the guid stays the same).
     if ((await col.doc(post.slug).get()).exists) {
       return NextResponse.json({ error: `A post with the slug "${post.slug}" already exists` }, { status: 409 });
     }
-    await col.doc(post.slug).set(post);
+    await col.doc(post.slug).set(saved);
     await col.doc(id).delete();
     revalidateBlog(id);
   } else {
-    await col.doc(id).set(post);
+    await col.doc(id).set(saved);
   }
   revalidateBlog(post.slug);
   return NextResponse.json({ ok: true, slug: post.slug });

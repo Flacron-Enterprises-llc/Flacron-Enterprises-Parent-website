@@ -1,5 +1,6 @@
 import { revalidatePath } from "next/cache";
-import { isBlogCategory, slugify, type BlogPost } from "@/lib/blog";
+import { absoluteUrl } from "@/lib/site";
+import { isBlogCategory, postSummary, slugify, type BlogPost } from "@/lib/blog";
 
 /** Server-only helpers for the Admin → Blog API routes. */
 
@@ -16,7 +17,7 @@ export function parsePost(body: unknown): BlogPost | string {
   const b = body as Record<string, unknown>;
   const str = (v: unknown) => (typeof v === "string" ? v.trim() : "");
 
-  const title = str(b.title);
+  const title = str(b.title).replace(/\s+/g, " ");
   const slug = slugify(str(b.slug) || title);
   const content = typeof b.content === "string" ? b.content : "";
   const publishedAt = str(b.publishedAt) || new Date().toISOString();
@@ -35,7 +36,8 @@ export function parsePost(body: unknown): BlogPost | string {
   return {
     slug,
     title,
-    excerpt: str(b.excerpt),
+    // Always a clean, plain-text summary: written by the author, or taken from the article when left empty.
+    excerpt: postSummary({ excerpt: str(b.excerpt), content }),
     content,
     category: b.category,
     tags: Array.isArray(b.tags) ? b.tags.map(str).filter(Boolean).slice(0, 15) : [],
@@ -46,4 +48,9 @@ export function parsePost(body: unknown): BlogPost | string {
     updatedAt: new Date().toISOString(),
     excludeFromFeed: !!b.excludeFromFeed,
   };
+}
+
+/** The guid a brand-new post gets: its first public URL. Stays the same even if the slug changes later. */
+export function newGuid(slug: string): string {
+  return absoluteUrl(`/blog/${slug}`);
 }

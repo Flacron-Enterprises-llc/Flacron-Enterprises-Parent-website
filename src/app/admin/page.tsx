@@ -2,18 +2,33 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { AppWindow, Rocket, Clock, FlaskConical, Plus, RefreshCw, ExternalLink, Inbox, Building2 } from "lucide-react";
+import {
+  AppWindow, Rocket, Plus, RefreshCw, ExternalLink, Inbox, Building2, Newspaper, Rss, ArrowRight, PenSquare, Layers,
+} from "lucide-react";
 import type { AppDefinition } from "@/data/apps";
+import { categoryLabel, isLive, type BlogPost } from "@/lib/blog";
 
-const STATUS_CONFIG = {
-  live: { label: "Live", color: "bg-emerald-100 text-emerald-700", icon: Rocket },
-  beta: { label: "Beta", color: "bg-blue-100 text-blue-700", icon: FlaskConical },
-  "coming-soon": { label: "Coming Soon", color: "bg-amber-100 text-amber-700", icon: Clock },
-  internal: { label: "Internal", color: "bg-slate-100 text-slate-700", icon: AppWindow },
+const APP_STATUS: Record<string, { label: string; cls: string }> = {
+  live: { label: "Live", cls: "bg-emerald-50 text-emerald-700 ring-emerald-600/20" },
+  beta: { label: "Beta", cls: "bg-blue-50 text-blue-700 ring-blue-600/20" },
+  "coming-soon": { label: "Coming soon", cls: "bg-amber-50 text-amber-700 ring-amber-600/20" },
+  internal: { label: "Internal", cls: "bg-slate-100 text-slate-600 ring-slate-500/20" },
 };
+
+function postStatus(p: BlogPost) {
+  if (p.status === "draft") return { label: "Draft", cls: "bg-slate-100 text-slate-600 ring-slate-500/20" };
+  if (!isLive(p)) return { label: "Scheduled", cls: "bg-blue-50 text-blue-700 ring-blue-600/20" };
+  return { label: "Published", cls: "bg-emerald-50 text-emerald-700 ring-emerald-600/20" };
+}
+
+function greeting() {
+  const h = new Date().getHours();
+  return h < 12 ? "Good morning" : h < 18 ? "Good afternoon" : "Good evening";
+}
 
 export default function AdminDashboard() {
   const [apps, setApps] = useState<AppDefinition[]>([]);
+  const [posts, setPosts] = useState<BlogPost[] | null>(null);
   const [loading, setLoading] = useState(true);
   const [seeding, setSeeding] = useState(false);
   const [seedMsg, setSeedMsg] = useState("");
@@ -36,22 +51,20 @@ export default function AdminDashboard() {
     const res = await fetch("/api/admin/seed", { method: "POST" });
     const data = await res.json();
     setSeeding(false);
-    if (res.ok) {
-      setSeedMsg(`Seeded ${data.seeded} apps to Firebase`);
-      loadApps();
-    } else {
-      setSeedMsg(data.error || "Seed failed");
-    }
+    setSeedMsg(res.ok ? `Imported ${data.seeded} apps into Firebase.` : data.error || "Import failed.");
+    if (res.ok) loadApps();
   }
 
   useEffect(() => {
     loadApps();
+    fetch("/api/admin/blog")
+      .then((r) => (r.ok ? r.json() : []))
+      .then((data) => setPosts(Array.isArray(data) ? data : []))
+      .catch(() => setPosts([]));
     fetch("/api/admin/leads")
       .then((r) => r.json())
       .then((data) => {
-        if (Array.isArray(data)) {
-          setNewLeads(data.filter((l: { status: string }) => l.status === "new").length);
-        }
+        if (Array.isArray(data)) setNewLeads(data.filter((l: { status: string }) => l.status === "new").length);
       })
       .catch(() => {});
     fetch("/api/admin/customers")
@@ -60,128 +73,154 @@ export default function AdminDashboard() {
       .catch(() => {});
   }, []);
 
-  const counts = {
-    live: apps.filter((a) => a.status === "live").length,
-    beta: apps.filter((a) => a.status === "beta").length,
-    "coming-soon": apps.filter((a) => a.status === "coming-soon").length,
-    internal: apps.filter((a) => a.status === "internal").length,
-  };
-
-  const statCards = [
-    { label: "Total Apps", value: apps.length, icon: AppWindow, color: "text-slate-700", bg: "bg-slate-50", href: "/admin/apps" },
-    { label: "Live", value: counts.live, icon: Rocket, color: "text-emerald-700", bg: "bg-emerald-50", href: "/admin/apps" },
-    { label: "Beta / Dev", value: counts.beta + counts["coming-soon"], icon: FlaskConical, color: "text-blue-700", bg: "bg-blue-50", href: "/admin/apps" },
-    { label: "New Leads", value: newLeads ?? "—", icon: Inbox, color: "text-orange-600", bg: "bg-orange-50", href: "/admin/leads" },
-    { label: "AI Engine Customers", value: customerCount ?? "—", icon: Building2, color: "text-purple-700", bg: "bg-purple-50", href: "/admin/customers" },
+  const published = posts?.filter((p) => isLive(p)).length;
+  const stats = [
+    { label: "Published posts", value: published ?? "—", hint: posts ? `${posts.length - (published ?? 0)} draft or scheduled` : "", icon: Newspaper, tint: "bg-orange-50 text-[#c23a00]", href: "/admin/blog" },
+    { label: "New leads", value: newLeads ?? "—", hint: "Waiting for a reply", icon: Inbox, tint: "bg-sky-50 text-sky-700", href: "/admin/leads" },
+    { label: "Live apps", value: loading ? "—" : apps.filter((a) => a.status === "live").length, hint: loading ? "" : `${apps.length} apps in total`, icon: Rocket, tint: "bg-emerald-50 text-emerald-700", href: "/admin/apps" },
+    { label: "AI Engine customers", value: customerCount ?? "—", hint: "API & white-label", icon: Building2, tint: "bg-violet-50 text-violet-700", href: "/admin/customers" },
   ];
 
+  const actions = [
+    { label: "Write a blog post", desc: "Goes to the blog and LinkedIn", href: "/admin/blog/new", icon: PenSquare },
+    { label: "Review leads", desc: "Contact & demo requests", href: "/admin/leads", icon: Inbox },
+    { label: "Custom orders", desc: "Build requests and quotes", href: "/admin/custom-orders", icon: Layers },
+    { label: "Add an app", desc: "New product page", href: "/admin/apps/new", icon: AppWindow },
+  ];
+
+  const card = "rounded-2xl border border-slate-200 bg-white shadow-[0_1px_2px_rgba(10,26,51,0.05)]";
+  const pill = "inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium ring-1 ring-inset";
+
   return (
-    <div className="p-4 sm:p-8 max-w-6xl mx-auto">
+    <div className="mx-auto max-w-7xl p-4 sm:p-8">
       {/* Header */}
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between mb-8">
+      <div className="mb-8 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <h1 className="text-2xl font-bold text-slate-900">Dashboard</h1>
-          <p className="text-sm text-slate-500 mt-1">Manage your Flacron Enterprises platform</p>
+          <h1 className="font-display text-2xl font-semibold tracking-[-0.02em] text-slate-900 sm:text-3xl">{greeting()}</h1>
+          <p className="mt-1 text-sm text-slate-500">Here is what is happening on flacronenterprises.com.</p>
         </div>
-        <div className="flex gap-3">
-          {apps.length === 0 && !loading && (
-            <button
-              onClick={handleSeed}
-              disabled={seeding}
-              className="flex items-center gap-2 px-4 py-2 bg-slate-900 hover:bg-slate-800 text-white text-sm font-medium rounded-lg transition-colors disabled:opacity-60"
-            >
-              <RefreshCw size={14} className={seeding ? "animate-spin" : ""} />
-              {seeding ? "Seeding…" : "Seed from static data"}
-            </button>
-          )}
-          <Link
-            href="/admin/apps/new"
-            className="flex items-center gap-2 px-4 py-2 bg-[#FE4705] hover:bg-[#ea6b0e] text-white text-sm font-semibold rounded-lg transition-colors"
-          >
-            <Plus size={14} />
-            New App
+        <div className="flex gap-2">
+          <a href="/rss.xml" target="_blank" className="flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-sm font-semibold text-slate-700 shadow-sm transition-colors hover:border-slate-300">
+            <Rss size={15} /> RSS feed
+          </a>
+          <Link href="/admin/blog/new" className="flex items-center gap-2 rounded-xl bg-[#FE4705] px-4 py-2 text-sm font-semibold text-[#0a1a33] shadow-[0_6px_16px_-6px_rgba(254,71,5,0.6)] transition-colors hover:bg-[#ff5c1a]">
+            <Plus size={16} /> New post
           </Link>
         </div>
       </div>
 
-      {seedMsg && (
-        <div className="mb-6 px-4 py-3 rounded-lg bg-emerald-50 border border-emerald-200 text-sm text-emerald-700">
-          {seedMsg}
-        </div>
-      )}
+      {seedMsg && <div className="mb-6 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-700">{seedMsg}</div>}
 
       {/* Stats */}
-      <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-5 gap-3 sm:gap-4 mb-8">
-        {statCards.map(({ label, value, icon: Icon, color, bg, href }) => (
-          <Link key={label} href={href} className="bg-white rounded-xl border border-slate-200 p-5 hover:border-[#FE4705]/40 hover:shadow-sm transition-all group">
-            <div className={`inline-flex items-center justify-center w-9 h-9 rounded-lg ${bg} mb-3`}>
-              <Icon size={16} className={color} />
+      <div className="mb-8 grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
+        {stats.map(({ label, value, hint, icon: Icon, tint, href }) => (
+          <Link key={label} href={href} className={`${card} group p-4 sm:p-5 transition-all hover:-translate-y-0.5 hover:border-slate-300 hover:shadow-md`}>
+            <div className="flex items-start justify-between">
+              <span className={`flex h-10 w-10 items-center justify-center rounded-xl ${tint}`}><Icon size={18} /></span>
+              <ArrowRight size={16} className="text-slate-300 transition-colors group-hover:text-[#FE4705]" />
             </div>
-            <div className="text-2xl font-bold text-slate-900">{loading && label !== "New Leads" ? "—" : value}</div>
-            <div className="text-sm text-slate-500 mt-0.5 group-hover:text-[#FE4705] transition-colors">{label}</div>
+            <p className="mt-3 font-display text-2xl sm:mt-4 sm:text-3xl font-semibold tracking-[-0.02em] text-slate-900">{value}</p>
+            <p className="mt-0.5 text-sm font-medium text-slate-700">{label}</p>
+            {hint && <p className="mt-0.5 text-xs text-slate-400">{hint}</p>}
           </Link>
         ))}
       </div>
 
-      {/* Apps list */}
-      <div className="bg-white rounded-xl border border-slate-200">
-        <div className="flex items-center justify-between px-6 py-4 border-b border-slate-100">
-          <h2 className="font-semibold text-slate-900">All Apps</h2>
-          <Link href="/admin/apps" className="text-sm text-[#FE4705] hover:underline font-medium">
-            Manage →
-          </Link>
-        </div>
+      <div className="grid gap-6 lg:grid-cols-3">
+        {/* Recent posts */}
+        <section className={`${card} lg:col-span-2`}>
+          <div className="flex items-center justify-between border-b border-slate-100 px-5 py-4">
+            <h2 className="font-semibold text-slate-900">Latest blog posts</h2>
+            <Link href="/admin/blog" className="text-sm font-semibold text-[#c23a00] hover:underline">All posts</Link>
+          </div>
+          {posts === null ? (
+            <div className="space-y-3 p-5">{[0, 1, 2].map((i) => <div key={i} className="h-12 animate-pulse rounded-xl bg-slate-100" />)}</div>
+          ) : posts.length === 0 ? (
+            <div className="px-5 py-12 text-center">
+              <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-orange-50 text-[#c23a00]"><Newspaper size={20} /></span>
+              <p className="mt-3 font-medium text-slate-900">No posts yet</p>
+              <p className="mt-1 text-sm text-slate-500">Your first post appears on the blog and on LinkedIn.</p>
+              <Link href="/admin/blog/new" className="mt-4 inline-flex items-center gap-1.5 text-sm font-semibold text-[#c23a00] hover:underline">Write the first post <ArrowRight size={14} /></Link>
+            </div>
+          ) : (
+            <ul className="divide-y divide-slate-100">
+              {posts.slice(0, 5).map((p) => {
+                const s = postStatus(p);
+                return (
+                  <li key={p.slug}>
+                    <Link href={`/admin/blog/${p.slug}`} className="flex items-center gap-4 px-5 py-3.5 transition-colors hover:bg-slate-50">
+                      {/* eslint-disable-next-line @next/next/no-img-element -- post cover (own or generated) */}
+                      <img src={p.coverImage || `/blog/${p.slug}/cover.png`} alt="" className="hidden h-12 w-[92px] shrink-0 rounded-lg bg-[#001a3f] object-cover sm:block" loading="lazy" />
+                      <div className="min-w-0 flex-1">
+                        <p className="truncate text-sm font-semibold text-slate-900">{p.title}</p>
+                        <p className="mt-0.5 text-xs text-slate-500">{categoryLabel(p.category)} · {new Date(p.publishedAt).toLocaleDateString()}</p>
+                      </div>
+                      <span className={`${pill} ${s.cls}`}>{s.label}</span>
+                    </Link>
+                  </li>
+                );
+              })}
+            </ul>
+          )}
+        </section>
 
-        {loading ? (
-          <div className="px-6 py-12 text-center text-slate-400 text-sm">Loading…</div>
-        ) : apps.length === 0 ? (
-          <div className="px-6 py-12 text-center">
-            <p className="text-slate-500 text-sm mb-4">No apps in Firebase yet.</p>
-            <button
-              onClick={handleSeed}
-              disabled={seeding}
-              className="inline-flex items-center gap-2 px-4 py-2 bg-slate-900 text-white text-sm rounded-lg hover:bg-slate-800 transition-colors disabled:opacity-60"
-            >
-              <RefreshCw size={14} className={seeding ? "animate-spin" : ""} />
-              {seeding ? "Seeding…" : "Import existing apps"}
-            </button>
+        {/* Quick actions */}
+        <section className={card}>
+          <div className="border-b border-slate-100 px-5 py-4">
+            <h2 className="font-semibold text-slate-900">Quick actions</h2>
           </div>
-        ) : (
-          <div className="divide-y divide-slate-50">
-            {apps.map((app) => {
-              const cfg = STATUS_CONFIG[app.status as keyof typeof STATUS_CONFIG];
-              return (
-                <div key={app.slug} className="flex items-center gap-4 px-6 py-4 hover:bg-slate-50 transition-colors">
-                  <div className="flex-1 min-w-0">
-                    <div className="flex items-center gap-2">
-                      <span className="font-medium text-slate-900 text-sm">{app.name}</span>
-                      <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium ${cfg?.color}`}>
-                        {cfg?.label}
-                      </span>
+          <ul className="p-2">
+            {actions.map(({ label, desc, href, icon: Icon }) => (
+              <li key={href}>
+                <Link href={href} className="group flex items-center gap-3 rounded-xl p-3 transition-colors hover:bg-slate-50">
+                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-slate-100 text-slate-600 transition-colors group-hover:bg-orange-50 group-hover:text-[#c23a00]"><Icon size={17} /></span>
+                  <span className="min-w-0 flex-1">
+                    <span className="block text-sm font-semibold text-slate-900">{label}</span>
+                    <span className="block text-xs text-slate-500">{desc}</span>
+                  </span>
+                  <ArrowRight size={15} className="text-slate-300 transition-colors group-hover:text-[#FE4705]" />
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </section>
+
+        {/* Apps */}
+        <section className={`${card} lg:col-span-3`}>
+          <div className="flex items-center justify-between border-b border-slate-100 px-5 py-4">
+            <h2 className="font-semibold text-slate-900">Apps</h2>
+            <Link href="/admin/apps" className="text-sm font-semibold text-[#c23a00] hover:underline">Manage apps</Link>
+          </div>
+          {loading ? (
+            <div className="grid gap-3 p-5 sm:grid-cols-2 lg:grid-cols-3">{[0, 1, 2].map((i) => <div key={i} className="h-16 animate-pulse rounded-xl bg-slate-100" />)}</div>
+          ) : apps.length === 0 ? (
+            <div className="px-5 py-12 text-center">
+              <p className="text-sm text-slate-500">No apps in Firebase yet.</p>
+              <button onClick={handleSeed} disabled={seeding} className="mt-4 inline-flex items-center gap-2 rounded-xl bg-slate-900 px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-slate-800 disabled:opacity-60">
+                <RefreshCw size={14} className={seeding ? "animate-spin" : ""} /> {seeding ? "Importing…" : "Import existing apps"}
+              </button>
+            </div>
+          ) : (
+            <ul className="grid gap-px bg-slate-100 sm:grid-cols-2 lg:grid-cols-3">
+              {apps.map((app) => {
+                const s = APP_STATUS[app.status] ?? APP_STATUS.internal;
+                return (
+                  <li key={app.slug} className="flex items-center gap-3 bg-white px-5 py-4">
+                    <div className="min-w-0 flex-1">
+                      <div className="flex items-center gap-2">
+                        <span className="truncate text-sm font-semibold text-slate-900">{app.name}</span>
+                        <span className={`${pill} ${s.cls}`}>{s.label}</span>
+                      </div>
+                      <p className="mt-0.5 truncate text-xs text-slate-500">{app.tagline}</p>
                     </div>
-                    <p className="text-xs text-slate-400 mt-0.5 truncate">{app.tagline}</p>
-                  </div>
-                  <span className="text-xs text-slate-400 shrink-0">{app.category}</span>
-                  <div className="flex items-center gap-2 shrink-0">
-                    <Link
-                      href={`/apps/${app.slug}`}
-                      target="_blank"
-                      className="p-1.5 text-slate-400 hover:text-slate-600 rounded-md hover:bg-slate-100"
-                    >
-                      <ExternalLink size={14} />
-                    </Link>
-                    <Link
-                      href={`/admin/apps/${app.slug}`}
-                      className="px-3 py-1.5 text-xs font-medium text-slate-600 bg-slate-100 hover:bg-slate-200 rounded-md transition-colors"
-                    >
-                      Edit
-                    </Link>
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-        )}
+                    <Link href={`/apps/${app.slug}`} target="_blank" aria-label={`View ${app.name}`} className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-700"><ExternalLink size={14} /></Link>
+                    <Link href={`/admin/apps/${app.slug}`} className="rounded-lg bg-slate-100 px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-200">Edit</Link>
+                  </li>
+                );
+              })}
+            </ul>
+          )}
+        </section>
       </div>
     </div>
   );

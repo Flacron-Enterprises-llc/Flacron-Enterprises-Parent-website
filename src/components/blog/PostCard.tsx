@@ -1,25 +1,17 @@
 import Link from "next/link";
 import { ArrowUpRight, Clock } from "lucide-react";
-import { categoryLabel, postSummary, readingMinutes, type BlogPost } from "@/lib/blog";
+import { categoryLabel, postImage, postSummary, readingMinutes, type BlogPost } from "@/lib/blog";
 import { cn } from "@/lib/utils";
 
 export function formatPostDate(iso: string): string {
   return new Date(iso).toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric", timeZone: "UTC" });
 }
 
+/** The post's own cover, or its auto-generated branded cover (title + category) when none was set. */
 export function PostCover({ post, className }: { post: BlogPost; className?: string }) {
-  if (post.coverImage) {
-    return (
-      // eslint-disable-next-line @next/next/no-img-element -- cover images are arbitrary URLs entered in the admin
-      <img src={post.coverImage} alt="" loading="lazy" className={cn("h-full w-full object-cover", className)} />
-    );
-  }
   return (
-    <div className={cn("band relative flex h-full w-full items-end overflow-hidden p-5", className)}>
-      <div aria-hidden className="grid-lines pointer-events-none absolute inset-0 opacity-70" />
-      <div aria-hidden className="absolute -right-10 -top-10 h-44 w-44 rounded-full bg-accent/35 blur-3xl" />
-      <span className="relative text-xs font-semibold uppercase tracking-[0.14em] text-band-muted">{categoryLabel(post.category)}</span>
-    </div>
+    // eslint-disable-next-line @next/next/no-img-element -- admin-entered URLs or the generated /blog/<slug>/cover.png
+    <img src={postImage(post)} alt="" loading="lazy" className={cn("h-full w-full bg-band object-cover", className)} />
   );
 }
 

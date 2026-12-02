@@ -79,8 +79,14 @@ export default function InvoiceDetailPage() {
         {/* Header */}
         <div className="flex items-start justify-between bg-flacron-navy px-8 py-8 sm:px-12">
           <div>
-            <p className="text-2xl font-black tracking-wider text-[#FE4705]">FLACRON</p>
-            <p className="mt-0.5 text-xs tracking-widest text-slate-400">ENTERPRISES LLC</p>
+            <div className="flex items-center gap-3">
+              {/* eslint-disable-next-line @next/next/no-img-element -- official FE mark, tiny local image */}
+              <img src="/brand/fe-mark-dark-128.png" alt="" width={36} height={39} className="h-10 w-auto" />
+              <div>
+                <p className="text-2xl font-black tracking-wider text-white">FLACRON</p>
+                <p className="mt-0.5 text-xs tracking-widest text-[#ff8a55]">ENTERPRISES LLC</p>
+              </div>
+            </div>
             <p className="mt-3 text-[11px] leading-relaxed text-slate-500">
               410 E 95th St, Brooklyn, NY 11212<br />
               929-444-1275<br />

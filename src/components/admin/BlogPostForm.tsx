@@ -208,7 +208,7 @@ export default function BlogPostForm({ initial }: { initial?: BlogPost }) {
               // eslint-disable-next-line @next/next/no-img-element -- admin preview of an arbitrary URL
               <img src={post.coverImage} alt="" className="mt-3 aspect-[1200/630] w-full rounded-lg object-cover bg-slate-100" />
             )}
-            <p className="mt-1.5 text-xs text-slate-400">Used on the blog, in link previews and as the image of the LinkedIn post. Left empty, the Flacron default image is used.</p>
+            <p className="mt-1.5 text-xs text-slate-400">Used on the blog, in link previews and as the image of the LinkedIn post. Left empty, a branded cover with the post title is generated automatically.</p>
           </div>
         </div>
       </div>

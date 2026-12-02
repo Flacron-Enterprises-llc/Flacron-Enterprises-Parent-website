@@ -38,12 +38,15 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
     router.push("/dashboard/login");
   }
 
-  const SidebarContent = () => (
+  // Plain JSX (not a component defined during render), so the sidebar keeps its state between renders.
+  const sidebarContent = (
     <>
       <div className="relative px-5 py-4 border-b border-white/5 flex items-center justify-between overflow-hidden">
         <div className="pointer-events-none absolute inset-0 particle-grid opacity-10" />
-        <Link href="/" className="relative z-10">
-          <span className="text-xl font-black tracking-wider text-[#FE4705]">FLACRON</span>
+        <Link href="/" className="relative z-10 flex items-center gap-2">
+          {/* eslint-disable-next-line @next/next/no-img-element -- official FE mark, tiny local image */}
+          <img src="/brand/fe-mark-dark-128.png" alt="" width={26} height={28} className="h-7 w-auto" />
+          <span className="text-xl font-black tracking-wider text-white">FLACRON</span>
           <span className="ml-2 text-xs font-medium text-slate-500">AI Engine</span>
         </Link>
         <button className="relative z-10 lg:hidden p-1 text-slate-500 hover:text-white" onClick={() => setSidebarOpen(false)}>
@@ -113,7 +116,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
           ${sidebarOpen ? "translate-x-0" : "-translate-x-full lg:translate-x-0"}
         `}
       >
-        <SidebarContent />
+        {sidebarContent}
       </aside>
 
       <div className="flex-1 flex flex-col overflow-hidden relative">

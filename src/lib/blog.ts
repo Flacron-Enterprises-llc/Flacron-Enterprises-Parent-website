@@ -106,3 +106,15 @@ export function postSummary(post: Pick<BlogPost, "excerpt" | "content">, max = 3
   const own = toPlainText(post.excerpt ?? "");
   return truncateText(own || toPlainText(post.content ?? ""), max);
 }
+
+/**
+ * The image for a post: its own cover when set, otherwise the auto-generated branded cover
+ * (/blog/<slug>/cover.png). Relative path; wrap with absoluteUrl() for feeds and metadata.
+ */
+export function postImage(post: Pick<BlogPost, "slug" | "coverImage">): string {
+  return post.coverImage || `/blog/${post.slug}/cover.png`;
+}
+
+export function formatCoverDate(iso: string): string {
+  return new Date(iso).toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric", timeZone: "UTC" });
+}

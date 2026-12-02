@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { ArrowUpRight, Clock } from "lucide-react";
-import { categoryLabel, readingMinutes, type BlogPost } from "@/lib/blog";
+import { categoryLabel, postSummary, readingMinutes, type BlogPost } from "@/lib/blog";
 import { cn } from "@/lib/utils";
 
 export function formatPostDate(iso: string): string {
@@ -52,7 +52,7 @@ export default function PostCard({ post, featured = false }: { post: BlogPost; f
         >
           {post.title}
         </h3>
-        <p className={cn("mt-2 leading-relaxed text-text-secondary", featured ? "line-clamp-4 text-base" : "line-clamp-3 text-sm")}>{post.excerpt}</p>
+        <p className={cn("mt-2 leading-relaxed text-text-secondary", featured ? "line-clamp-4 text-base" : "line-clamp-3 text-sm")}>{postSummary(post)}</p>
         <span className="mt-auto flex items-center gap-1 pt-5 text-sm font-semibold text-text transition-colors group-hover:text-accent-text">
           Read article <ArrowUpRight aria-hidden className="h-4 w-4" />
         </span>

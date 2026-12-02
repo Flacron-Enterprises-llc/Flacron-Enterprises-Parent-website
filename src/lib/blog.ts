@@ -38,6 +38,11 @@ export interface BlogPost {
   /** ISO date. A published post with a future date stays hidden (scheduled) until that time. */
   publishedAt: string;
   updatedAt?: string;
+  /**
+   * Permanent RSS <guid>, set on first save and never changed (also kept when the slug is renamed), so the
+   * LinkedIn automation never posts the same article twice. Older posts without one use their URL.
+   */
+  guid?: string;
   /** Leave out of /rss.xml (e.g. a post that should not go to LinkedIn). */
   excludeFromFeed?: boolean;
 }
@@ -68,4 +73,36 @@ export function readingMinutes(content: string): number {
 export function isLive(post: BlogPost, now = Date.now()): boolean {
   const at = Date.parse(post.publishedAt);
   return post.status === "published" && Number.isFinite(at) && at <= now;
+}
+
+/** Markdown -> plain text: drops images, keeps link text, strips formatting, HTML tags and extra whitespace. */
+export function toPlainText(md: string): string {
+  return md
+    .replace(/```[\s\S]*?```/g, " ")
+    .replace(/!\[[^\]]*\]\([^)]*\)/g, " ")
+    .replace(/\[([^\]]+)\]\([^)]*\)/g, "$1")
+    .replace(/<[^>]+>/g, " ")
+    .replace(/^\s{0,3}(#{1,6}|>|[-*]|\d+[.)])\s+/gm, "")
+    .replace(/(\*\*|__|\*|_|`)/g, "")
+    .replace(/^\s*(-{3,}|\*{3,})\s*$/gm, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+/** Cuts plain text to `max` characters at a word boundary, adding an ellipsis when shortened. */
+export function truncateText(text: string, max: number): string {
+  if (text.length <= max) return text;
+  const cut = text.slice(0, max - 1);
+  const space = cut.lastIndexOf(" ");
+  return `${(space > max * 0.6 ? cut.slice(0, space) : cut).replace(/[\s,;:.\-–—]+$/, "")}…`;
+}
+
+/**
+ * The post's clean one-paragraph summary: its own summary when written, otherwise the start of the article.
+ * Used for the RSS <description> (the LinkedIn post text), meta descriptions and cards. Never empty for a
+ * post with content.
+ */
+export function postSummary(post: Pick<BlogPost, "excerpt" | "content">, max = 300): string {
+  const own = toPlainText(post.excerpt ?? "");
+  return truncateText(own || toPlainText(post.content ?? ""), max);
 }

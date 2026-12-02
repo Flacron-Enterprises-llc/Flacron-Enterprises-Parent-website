@@ -45,6 +45,7 @@ function normalize(raw: Partial<BlogPost> & { slug: string }): BlogPost {
     status: raw.status === "published" ? "published" : "draft",
     publishedAt: raw.publishedAt ?? new Date(0).toISOString(),
     updatedAt: raw.updatedAt,
+    guid: typeof raw.guid === "string" && raw.guid ? raw.guid : undefined,
     excludeFromFeed: !!raw.excludeFromFeed,
   };
 }

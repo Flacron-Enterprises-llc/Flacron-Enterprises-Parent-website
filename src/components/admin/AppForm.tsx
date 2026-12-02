@@ -145,7 +145,7 @@ export default function AppForm({ initial, isNew = false }: Props) {
   );
 
   return (
-    <div className="p-4 sm:p-8 max-w-4xl mx-auto">
+    <div className="mx-auto w-full max-w-[1440px] p-4 sm:p-6 lg:p-8">
       {/* Header */}
       <div className="flex items-center gap-4 mb-8">
         <button onClick={() => router.back()} className="p-2 text-slate-400 hover:text-slate-600 rounded-lg hover:bg-slate-100 transition-colors">

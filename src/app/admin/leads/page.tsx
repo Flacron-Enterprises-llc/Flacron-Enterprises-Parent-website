@@ -2,7 +2,7 @@
 
 import { useEffect, useState, useCallback } from "react";
 import Link from "next/link";
-import { Loader2, Trash2, Mail, Building2, Phone, MessageSquare, Tag, RefreshCw, Inbox, UserPlus, Copy, Check, Zap } from "lucide-react";
+import { Loader2, Trash2, Mail, Building2, Phone, MessageSquare, Tag, RefreshCw, Inbox, UserPlus, Copy, Check, Zap, Info, ExternalLink } from "lucide-react";
 
 type LeadStatus = "new" | "contacted" | "qualified" | "closed";
 
@@ -16,9 +16,10 @@ interface Lead {
   product?: string;
   teamSize?: string;
   message?: string;
-  source: "contact" | "book-demo";
+  source: string;
   status: LeadStatus;
-  createdAt?: { seconds: number };
+  /** ISO string from the API (older responses: a Firestore timestamp object). */
+  createdAt?: string | { seconds?: number; _seconds?: number } | null;
   convertedCustomerId?: string;
   convertedApiEngineClientId?: string;
 }
@@ -45,20 +46,40 @@ const SOURCE_LABELS: Record<string, string> = {
   "book-demo": "Book Demo",
   "api-access": "API Access",
   "white-label": "White-Label",
+  newsletter_footer: "Newsletter",
 };
 
-function formatDate(ts?: { seconds: number }) {
-  if (!ts) return "—";
-  return new Date(ts.seconds * 1000).toLocaleDateString("en-US", {
+const SOURCE_FILTERS = ["all", "contact", "book-demo", "api-access", "white-label", "newsletter_footer"] as const;
+type SourceFilter = (typeof SOURCE_FILTERS)[number];
+
+function leadTime(ts: Lead["createdAt"]): number | null {
+  if (!ts) return null;
+  if (typeof ts === "string") {
+    const t = Date.parse(ts);
+    return Number.isFinite(t) ? t : null;
+  }
+  const secs = ts.seconds ?? ts._seconds;
+  return typeof secs === "number" ? secs * 1000 : null;
+}
+
+function formatDate(ts: Lead["createdAt"]) {
+  const t = leadTime(ts);
+  if (t === null) return "—";
+  return new Date(t).toLocaleDateString("en-US", {
     month: "short", day: "numeric", year: "numeric", hour: "2-digit", minute: "2-digit",
   });
+}
+
+/** Same email and same message (or both empty) = a repeat submission of the same enquiry. */
+function duplicateKey(l: Lead) {
+  return `${l.email.trim().toLowerCase()}|${(l.message ?? "").trim().toLowerCase()}`;
 }
 
 export default function LeadsPage() {
   const [leads, setLeads] = useState<Lead[]>([]);
   const [loading, setLoading] = useState(true);
   const [filter, setFilter] = useState<LeadStatus | "all">("all");
-  const [sourceFilter, setSourceFilter] = useState<"all" | "contact" | "book-demo" | "api-access" | "white-label">("all");
+  const [sourceFilter, setSourceFilter] = useState<SourceFilter>("all");
   const [expanded, setExpanded] = useState<string | null>(null);
   const [updating, setUpdating] = useState<string | null>(null);
   const [converting, setConverting] = useState<string | null>(null);
@@ -74,7 +95,9 @@ export default function LeadsPage() {
     try {
       const res = await fetch("/api/admin/leads");
       const data = await res.json();
-      setLeads(Array.isArray(data) ? data : []);
+      const list: Lead[] = Array.isArray(data) ? data : [];
+      list.sort((a, b) => (leadTime(b.createdAt) ?? 0) - (leadTime(a.createdAt) ?? 0));
+      setLeads(list);
     } finally {
       setLoading(false);
     }
@@ -141,6 +164,10 @@ export default function LeadsPage() {
     if (expanded === id) setExpanded(null);
   }
 
+  // How many times each enquiry was submitted; the newest copy is the one to act on.
+  const repeats = new Map<string, number>();
+  for (const l of leads) repeats.set(duplicateKey(l), (repeats.get(duplicateKey(l)) ?? 0) + 1);
+
   const filtered = leads.filter((l) => {
     const statusOk = filter === "all" || l.status === filter;
     const sourceOk = sourceFilter === "all" || l.source === sourceFilter;
@@ -156,12 +183,12 @@ export default function LeadsPage() {
   };
 
   return (
-    <div className="p-4 sm:p-8 max-w-6xl mx-auto">
+    <div className="mx-auto w-full max-w-[1440px] p-4 sm:p-6 lg:p-8">
       {/* Header */}
       <div className="flex items-start justify-between mb-6 gap-4">
         <div>
           <h1 className="text-2xl font-bold text-slate-900">Leads</h1>
-          <p className="text-sm text-slate-500 mt-1">All contact form and demo request submissions</p>
+          <p className="text-sm text-slate-500 mt-1">Contact, demo, API access, white-label and newsletter submissions kept on this site</p>
         </div>
         <button
           onClick={load}
@@ -172,8 +199,25 @@ export default function LeadsPage() {
         </button>
       </div>
 
+      {/* Where leads live */}
+      <div className="mb-6 flex gap-3 rounded-2xl border border-sky-200 bg-sky-50 p-4 text-sm text-sky-900">
+        <Info size={18} className="mt-0.5 shrink-0 text-sky-600" />
+        <div className="space-y-1">
+          <p>
+            New form submissions go to <strong>Flacron Central (CRM)</strong> first. A lead is saved here only when Central
+            could not be reached, plus leads from before Central was connected. Visitor analytics, popups and chat run in the{" "}
+            <strong>Flacron Growth Engine</strong>, which also records every form submission.
+          </p>
+          <p className="flex flex-wrap gap-x-4 gap-y-1 pt-1">
+            <a href="https://www.flacrongrowthengine.com" target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 font-semibold text-sky-700 hover:underline">
+              Open Growth Engine <ExternalLink size={12} />
+            </a>
+          </p>
+        </div>
+      </div>
+
       {/* Stats */}
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-5 mb-6">
+      <div className="mb-6 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
         {(["all", "new", "contacted", "qualified", "closed"] as const).map((s) => (
           <button
             key={s}
@@ -191,8 +235,8 @@ export default function LeadsPage() {
       </div>
 
       {/* Source filter */}
-      <div className="flex gap-2 mb-5">
-        {(["all", "contact", "book-demo", "api-access", "white-label"] as const).map((s) => (
+      <div className="mb-5 flex flex-wrap gap-2">
+        {SOURCE_FILTERS.map((s) => (
           <button
             key={s}
             onClick={() => setSourceFilter(s)}
@@ -241,11 +285,16 @@ export default function LeadsPage() {
                     <span className="text-[10px] font-medium px-2 py-0.5 rounded-full bg-slate-100 text-slate-500 border border-slate-200">
                       {SOURCE_LABELS[lead.source] || lead.source}
                     </span>
+                    {(repeats.get(duplicateKey(lead)) ?? 0) > 1 && (
+                      <span title="The same email sent this same enquiry more than once" className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-amber-50 text-amber-700 border border-amber-200">
+                        Sent {repeats.get(duplicateKey(lead))}×
+                      </span>
+                    )}
                   </div>
                   <p className="text-xs text-slate-400 truncate mt-0.5">{lead.email}{lead.company ? ` · ${lead.company}` : ""}</p>
                 </div>
 
-                <div className="hidden sm:block text-xs text-slate-400 shrink-0">{formatDate(lead.createdAt)}</div>
+                <div className="hidden sm:block text-xs text-slate-500 shrink-0 tabular-nums">{formatDate(lead.createdAt)}</div>
 
                 <div className="shrink-0 text-slate-300 text-xs">{expanded === lead.id ? "▲" : "▼"}</div>
               </div>

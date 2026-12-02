@@ -2,17 +2,39 @@ import { NextRequest, NextResponse } from "next/server";
 import { getDb, isFirebaseConfigured } from "@/lib/firebase-server";
 import { FieldValue } from "firebase-admin/firestore";
 import { isCentralConfigured, submitToCentral, type CentralFormType } from "@/lib/central";
+import { isAdminRequest } from "@/lib/admin-auth";
 
 const CENTRAL_FORM_TYPES: CentralFormType[] = ["contact", "book-demo", "api-access", "white-label", "custom-order"];
 
-export async function GET() {
+const unauthorized = () => NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+
+/** Firestore Timestamp (serialised by the Admin SDK as {_seconds}) or string -> ISO string, so the admin can format it. */
+function toIso(value: unknown): string | null {
+  if (!value) return null;
+  if (typeof value === "string") return Number.isFinite(Date.parse(value)) ? new Date(value).toISOString() : null;
+  if (typeof value === "object") {
+    const v = value as { toDate?: () => Date; seconds?: number; _seconds?: number };
+    if (typeof v.toDate === "function") return v.toDate().toISOString();
+    const secs = v.seconds ?? v._seconds;
+    if (typeof secs === "number") return new Date(secs * 1000).toISOString();
+  }
+  return null;
+}
+
+// GET / PATCH / DELETE are admin-only (leads hold names, emails and phone numbers). POST stays public: it is the
+// website's form intake (contact, demo, newsletter).
+export async function GET(req: NextRequest) {
+  if (!(await isAdminRequest(req))) return unauthorized();
   if (!isFirebaseConfigured()) {
     return NextResponse.json([]);
   }
   try {
     const db = getDb();
     const snap = await db.collection("leads").orderBy("createdAt", "desc").get();
-    const leads = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+    const leads = snap.docs.map((d) => {
+      const data = d.data();
+      return { id: d.id, ...data, createdAt: toIso(data.createdAt) };
+    });
     return NextResponse.json(leads);
   } catch {
     return NextResponse.json({ error: "Failed to fetch leads" }, { status: 500 });
@@ -65,9 +87,12 @@ export async function POST(req: NextRequest) {
 }
 
 export async function PATCH(req: NextRequest) {
+  if (!(await isAdminRequest(req))) return unauthorized();
   try {
     const { id, status } = await req.json();
-    if (!id || !status) return NextResponse.json({ error: "id and status required" }, { status: 400 });
+    if (!id || !["new", "contacted", "qualified", "closed"].includes(status)) {
+      return NextResponse.json({ error: "id and a valid status are required" }, { status: 400 });
+    }
 
     if (!isFirebaseConfigured()) return NextResponse.json({ ok: true });
 
@@ -80,6 +105,7 @@ export async function PATCH(req: NextRequest) {
 }
 
 export async function DELETE(req: NextRequest) {
+  if (!(await isAdminRequest(req))) return unauthorized();
   try {
     const { id } = await req.json();
     if (!id) return NextResponse.json({ error: "id required" }, { status: 400 });

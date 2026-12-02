@@ -113,8 +113,8 @@ export default function NavigationPage() {
   }
 
   return (
-    <div className="p-4 sm:p-8 max-w-3xl mx-auto">
-      <div className="flex items-center justify-between mb-8">
+    <div className="mx-auto w-full max-w-[1440px] p-4 sm:p-6 lg:p-8">
+      <div className="mb-8 flex flex-wrap items-center justify-between gap-4">
         <div>
           <h1 className="text-2xl font-bold text-slate-900">Navigation & CTAs</h1>
           <p className="text-sm text-slate-500 mt-1">Manage navbar links, footer structure, and CTA buttons</p>
@@ -132,7 +132,8 @@ export default function NavigationPage() {
       {msg && <div className="mb-4 px-4 py-3 bg-emerald-50 border border-emerald-200 rounded-lg text-sm text-emerald-600">{msg}</div>}
       {error && <div className="mb-4 px-4 py-3 bg-red-50 border border-red-200 rounded-lg text-sm text-red-600">{error}</div>}
 
-      <div className="space-y-6">
+      <div className="grid items-start gap-6 xl:grid-cols-2">
+        <div className="space-y-6">
         {/* Navbar links */}
         <div className="bg-white rounded-2xl border border-slate-200 p-6">
           <h2 className="font-semibold text-slate-900 mb-4">Navbar Links</h2>
@@ -145,7 +146,7 @@ export default function NavigationPage() {
         {/* Primary CTA */}
         <div className="bg-white rounded-2xl border border-slate-200 p-6">
           <h2 className="font-semibold text-slate-900 mb-4">Primary CTA Button</h2>
-          <div className="grid grid-cols-2 gap-4">
+          <div className="grid gap-4 sm:grid-cols-2">
             <div>
               <label className="block text-xs font-medium text-slate-500 mb-1">Button Label</label>
               <input
@@ -165,6 +166,8 @@ export default function NavigationPage() {
               />
             </div>
           </div>
+        </div>
+
         </div>
 
         {/* Footer links */}

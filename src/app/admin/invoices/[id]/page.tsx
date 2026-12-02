@@ -46,7 +46,7 @@ export default function InvoiceDetailPage() {
   const issueDate = new Date(invoice.createdAt).toLocaleDateString(undefined, { year: "numeric", month: "long", day: "numeric" });
 
   return (
-    <div className="p-4 sm:p-8 max-w-4xl mx-auto">
+    <div className="mx-auto w-full max-w-5xl p-4 sm:p-6 lg:p-8">
       {/* Screen-only controls */}
       <div className="print-hidden mb-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <Link href="/admin/invoices" className="inline-flex items-center gap-1.5 text-sm text-slate-500 hover:text-slate-800">

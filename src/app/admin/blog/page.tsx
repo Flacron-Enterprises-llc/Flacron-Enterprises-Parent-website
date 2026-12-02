@@ -41,7 +41,7 @@ export default function AdminBlogPage() {
   const filtered = posts.filter((p) => !q || p.title.toLowerCase().includes(q) || categoryLabel(p.category).toLowerCase().includes(q));
 
   return (
-    <div className="p-4 sm:p-8 max-w-6xl mx-auto">
+    <div className="mx-auto w-full max-w-[1440px] p-4 sm:p-6 lg:p-8">
       <div className="flex flex-wrap items-center justify-between gap-3 mb-6">
         <div>
           <h1 className="text-2xl font-bold text-slate-900">Blog</h1>

@@ -3,7 +3,7 @@ import { BLOG_COLLECTION, isBlogCategory, isLive, type BlogPost } from "./blog";
 import { GROWTH_ENGINE } from "./growth-engine";
 
 /**
- * Server-only. Blog posts are written in the Flacron Growth Engine (Apps → Flacron Enterprises → Blog) and read
+ * Server-only. Blog posts are written in the Flacron Growth Engine (Social Studio → Blog (Flacron Enterprises)) and read
  * here through its public content API with this site's publishable key. Posts made earlier in this site's own
  * admin (Firestore) are still served, so existing URLs and RSS guids keep working; a Growth Engine post with the
  * same slug wins.

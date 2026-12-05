@@ -1,7 +1,7 @@
 # Blog + RSS + LinkedIn: Step-by-step Guide
 
 > **Update (Dec 2026):** blog posts ab **Flacron Growth Engine** mein likhe jaate hain:
-> https://www.flacrongrowthengine.com → **Apps → Flacron Enterprises → Blog** → *New post*.
+> https://www.flacrongrowthengine.com → **Social Studio → Blog (Flacron Enterprises)** → *New post*.
 > Website ke admin mein ab sirf live posts ki list aur Growth Engine ka link hai. Baaqi sab (RSS feed, Zapier → LinkedIn,
 > auto thumbnail, GUID ke rules) bilkul waise hi chalta hai. Neeche "admin panel / Admin → Blog" jahan likha hai, wahan
 > Growth Engine ka Blog page samjhein. Website aur Growth Engine ka technical taalluq: Growth Engine repo ki `docs/BLOG.md`.
@@ -301,3 +301,37 @@ Zapier mein Feed URL ki jagah inhein mein se koi bhi daal sakte hain.
 **Baaqi:**
 - Zapier account aur LinkedIn connection (Step 6). Yeh Rodrigue ke LinkedIn admin account se hoga.
 - Pehli asli post se end-to-end check (Step 7).
+
+---
+
+## 13. LinkedIn ke alawa doosre platforms par automation
+
+Feed (`https://www.flacronenterprises.com/rss.xml`) mein har post ka **title, summary, link aur cover image** hai. Is liye
+jo zap LinkedIn ke liye banaya tha, wohi tareeqa doosre platforms ke liye bhi chalta hai. Do raaste hain; **har platform ke
+liye sirf ek** chunein, warna post do dafa jaayegi.
+
+### Raasta A: Zapier (RSS → platform)
+Har platform ka alag Zap. Trigger hamesha wohi: **RSS by Zapier → New Item in Feed** → Feed URL upar wala.
+
+| Platform | Zapier action | Kya map karein | Note |
+|---|---|---|---|
+| Facebook Page | **Facebook Pages → Create Page Post** | Message: Title + Description; Link URL: Link | Page ka admin account connect karein |
+| Instagram (Business) | **Instagram for Business → Publish Photo(s)** | Photo URL: Enclosure / Media URL; Caption: Title + Description + "Link in bio" | Business/Creator account jo Facebook Page se juda ho. Instagram caption mein link click nahi hota |
+| Pinterest | **Pinterest → Create Pin** | Board; Image URL: Enclosure; Title; Description; Link: Link | Pehle ek Board bana lein |
+| Threads | Threads action (Zapier templates maujood hain) | Text: Title + Link | |
+| Bluesky | **Bluesky → Create Post** | Text: Title + Link | Zapier par yeh premium integration hai |
+| X (Twitter) | — | — | Zapier ka seedha RSS → X template nahi mila. Neeche Raasta B istemal karein |
+
+Cover image: feed mein har item ki image `enclosure` / `media:content` mein hai. Post ki apni cover ho to wahi, warna
+Flacron logo aur title wali branded image (1200×630). Instagram ke liye bhi chalti hai.
+
+Free Zapier plan mein tasks aur zaps ki had hoti hai; jitne zyada platforms, utne zyada tasks. `zapier.com/pricing` dekh lein.
+
+### Raasta B: Growth Engine Social Studio (Zapier ke baghair)
+Growth Engine → **Social Studio → Blog** → post editor → **Share on social**: jude hue **LinkedIn, Facebook, X, Bluesky**
+accounts chunein. Post publish hote hi (ya schedule ki date par) wahin se jaati hai, approval aur retry ke saath.
+Accounts **Social Studio → Accounts** mein jodte hain. LinkedIn par Zapier pehle se post kar raha hai, is liye LinkedIn ko
+Social Studio mein tabhi chunein jab woh Zap band kar dein.
+
+**Mashwara:** X aur Bluesky → Social Studio (Raasta B). Instagram aur Pinterest → Zapier (Raasta A, image ke saath).
+Facebook → dono mein se koi ek. LinkedIn → jaisa abhi hai (Zapier).

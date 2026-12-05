@@ -20,12 +20,12 @@ export const GROWTH_ENGINE = {
   key: "pk_live_7a54bbd65028b44091bae648255feeabf5cc2f92daccc3a4", // gitleaks:allow
   endpoint: "https://dleleyb9ufrgz.cloudfront.net",
   sdkUrl: "https://dleleyb9ufrgz.cloudfront.net/sdk/fcge.min.js",
-  /** The Growth Engine dashboard; blog posts for this site are written under Apps → Flacron Enterprises → Blog. */
+  /** The Growth Engine dashboard; blog posts for this site are written in Social Studio → Blog (Flacron Enterprises). */
   dashboardUrl: "https://www.flacrongrowthengine.com",
 } as const;
 
 /** Where this site's blog is managed. */
-export const GROWTH_ENGINE_BLOG_URL = `${GROWTH_ENGINE.dashboardUrl}/apps/${GROWTH_ENGINE.appId}/blog`;
+export const GROWTH_ENGINE_BLOG_URL = `${GROWTH_ENGINE.dashboardUrl}/studio/${GROWTH_ENGINE.appId}/blog`;
 
 /** `NEXT_PUBLIC_FCGE_DISABLED=true` keeps a local or staging build from reporting into the live app. */
 export const growthEngineEnabled = process.env.NEXT_PUBLIC_FCGE_DISABLED !== "true";

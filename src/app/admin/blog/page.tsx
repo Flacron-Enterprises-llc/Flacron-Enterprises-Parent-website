@@ -47,7 +47,7 @@ export default function AdminBlogPage() {
 
       <div className="mb-6 rounded-2xl border border-sky-200 bg-sky-50 p-4 text-sm text-sky-900">
         Blog posts are written, scheduled and published in the <strong>Flacron Growth Engine</strong> under{" "}
-        <em>Apps → Flacron Enterprises → Blog</em>, next to social posting and email. A published post appears here, on the
+        <em>Social Studio → Blog (Flacron Enterprises)</em>, next to social posting and email. A published post appears here, on the
         website and in the RSS feed within about a minute.
       </div>
 

@@ -1,7 +1,13 @@
 import { isFirebaseConfigured } from "./firebase-server";
 import { BLOG_COLLECTION, isBlogCategory, isLive, type BlogPost } from "./blog";
+import { GROWTH_ENGINE } from "./growth-engine";
 
-/** Server-only: reads blog posts from Firestore. */
+/**
+ * Server-only. Blog posts are written in the Flacron Growth Engine (Apps → Flacron Enterprises → Blog) and read
+ * here through its public content API with this site's publishable key. Posts made earlier in this site's own
+ * admin (Firestore) are still served, so existing URLs and RSS guids keep working; a Growth Engine post with the
+ * same slug wins.
+ */
 
 /** Shown only when Firestore is unreachable or has no posts yet, so /blog and /rss.xml are never empty. */
 const FALLBACK_POSTS: BlogPost[] = [
@@ -52,6 +58,48 @@ function normalize(raw: Partial<BlogPost> & { slug: string }): BlogPost {
 
 const byNewest = (a: BlogPost, b: BlogPost) => Date.parse(b.publishedAt) - Date.parse(a.publishedAt);
 
+interface GrowthEnginePost {
+  slug: string;
+  guid: string;
+  title: string;
+  excerpt: string;
+  content: string;
+  category: string;
+  tags: string[];
+  author: string;
+  coverImageUrl: string | null;
+  publishedAt: string;
+  updatedAt: string;
+  excludeFromFeed: boolean;
+}
+
+/** Live posts from the Growth Engine (it only ever returns published, date-reached posts). null = unreachable. */
+export async function getGrowthEnginePosts(): Promise<BlogPost[] | null> {
+  try {
+    const res = await fetch(`${GROWTH_ENGINE.endpoint}/api/v1/content/blog/posts`, {
+      headers: { "X-App-Key": GROWTH_ENGINE.key },
+      // Matches the API's own max-age: a post published in the Growth Engine shows here within a minute.
+      next: { revalidate: 60 },
+    });
+    if (!res.ok) {
+      console.error("blog: Growth Engine answered", res.status);
+      return null;
+    }
+    const { items } = (await res.json()) as { items: GrowthEnginePost[] };
+    return items.map((p) =>
+      normalize({
+        ...p,
+        category: p.category as BlogPost["category"],
+        coverImage: p.coverImageUrl ?? undefined,
+        status: "published",
+      }),
+    );
+  } catch (error) {
+    console.error("blog: Growth Engine unreachable", error);
+    return null;
+  }
+}
+
 /** Every post in Firestore (drafts included), newest first. null when Firestore is unavailable. */
 export async function getAllPostsRaw(): Promise<BlogPost[] | null> {
   if (!isFirebaseConfigured()) return null;
@@ -66,10 +114,13 @@ export async function getAllPostsRaw(): Promise<BlogPost[] | null> {
   }
 }
 
-/** Published posts whose date has arrived, newest first. */
+/** Published posts whose date has arrived, newest first: Growth Engine posts plus earlier Firestore posts. */
 export async function getPublishedPosts(): Promise<BlogPost[]> {
-  const all = await getAllPostsRaw();
-  const live = (all ?? []).filter((p) => isLive(p));
+  const [growth, legacy] = await Promise.all([getGrowthEnginePosts(), getAllPostsRaw()]);
+  const bySlug = new Map<string, BlogPost>();
+  for (const p of (legacy ?? []).filter((x) => isLive(x))) bySlug.set(p.slug, p);
+  for (const p of growth ?? []) bySlug.set(p.slug, p);
+  const live = [...bySlug.values()].sort(byNewest);
   return live.length ? live : FALLBACK_POSTS;
 }
 

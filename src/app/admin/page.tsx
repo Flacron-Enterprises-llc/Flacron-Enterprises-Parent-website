@@ -7,6 +7,7 @@ import {
 } from "lucide-react";
 import type { AppDefinition } from "@/data/apps";
 import { categoryLabel, isLive, type BlogPost } from "@/lib/blog";
+import { GROWTH_ENGINE_BLOG_URL } from "@/lib/growth-engine";
 
 const APP_STATUS: Record<string, { label: string; cls: string }> = {
   live: { label: "Live", cls: "bg-emerald-50 text-emerald-700 ring-emerald-600/20" },
@@ -82,7 +83,7 @@ export default function AdminDashboard() {
   ];
 
   const actions = [
-    { label: "Write a blog post", desc: "Goes to the blog and LinkedIn", href: "/admin/blog/new", icon: PenSquare },
+    { label: "Write a blog post", desc: "In Growth Engine; goes to the blog and LinkedIn", href: GROWTH_ENGINE_BLOG_URL, icon: PenSquare },
     { label: "Review leads", desc: "Contact & demo requests", href: "/admin/leads", icon: Inbox },
     { label: "Custom orders", desc: "Build requests and quotes", href: "/admin/custom-orders", icon: Layers },
     { label: "Add an app", desc: "New product page", href: "/admin/apps/new", icon: AppWindow },
@@ -103,7 +104,7 @@ export default function AdminDashboard() {
           <a href="/rss.xml" target="_blank" className="flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-sm font-semibold text-slate-700 shadow-sm transition-colors hover:border-slate-300">
             <Rss size={15} /> RSS feed
           </a>
-          <Link href="/admin/blog/new" className="flex items-center gap-2 rounded-xl bg-[#FE4705] px-4 py-2 text-sm font-semibold text-[#0a1a33] shadow-[0_6px_16px_-6px_rgba(254,71,5,0.6)] transition-colors hover:bg-[#ff5c1a]">
+          <Link href={GROWTH_ENGINE_BLOG_URL} target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 rounded-xl bg-[#FE4705] px-4 py-2 text-sm font-semibold text-[#0a1a33] shadow-[0_6px_16px_-6px_rgba(254,71,5,0.6)] transition-colors hover:bg-[#ff5c1a]">
             <Plus size={16} /> New post
           </Link>
         </div>
@@ -140,7 +141,7 @@ export default function AdminDashboard() {
               <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-orange-50 text-[#c23a00]"><Newspaper size={20} /></span>
               <p className="mt-3 font-medium text-slate-900">No posts yet</p>
               <p className="mt-1 text-sm text-slate-500">Your first post appears on the blog and on LinkedIn.</p>
-              <Link href="/admin/blog/new" className="mt-4 inline-flex items-center gap-1.5 text-sm font-semibold text-[#c23a00] hover:underline">Write the first post <ArrowRight size={14} /></Link>
+              <Link href={GROWTH_ENGINE_BLOG_URL} target="_blank" rel="noopener noreferrer" className="mt-4 inline-flex items-center gap-1.5 text-sm font-semibold text-[#c23a00] hover:underline">Write the first post <ArrowRight size={14} /></Link>
             </div>
           ) : (
             <ul className="divide-y divide-slate-100">
@@ -148,7 +149,7 @@ export default function AdminDashboard() {
                 const s = postStatus(p);
                 return (
                   <li key={p.slug}>
-                    <Link href={`/admin/blog/${p.slug}`} className="flex items-center gap-4 px-5 py-3.5 transition-colors hover:bg-slate-50">
+                    <Link href={`/blog/${p.slug}`} target="_blank" rel="noopener noreferrer" className="flex items-center gap-4 px-5 py-3.5 transition-colors hover:bg-slate-50">
                       {/* eslint-disable-next-line @next/next/no-img-element -- post cover (own or generated) */}
                       <img src={p.coverImage || `/blog/${p.slug}/cover.png`} alt="" className="hidden h-12 w-[92px] shrink-0 rounded-lg bg-[#001a3f] object-cover sm:block" loading="lazy" />
                       <div className="min-w-0 flex-1">

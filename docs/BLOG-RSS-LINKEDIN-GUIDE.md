@@ -1,5 +1,11 @@
 # Blog + RSS + LinkedIn: Step-by-step Guide
 
+> **Update (Dec 2026):** blog posts ab **Flacron Growth Engine** mein likhe jaate hain:
+> https://www.flacrongrowthengine.com → **Apps → Flacron Enterprises → Blog** → *New post*.
+> Website ke admin mein ab sirf live posts ki list aur Growth Engine ka link hai. Baaqi sab (RSS feed, Zapier → LinkedIn,
+> auto thumbnail, GUID ke rules) bilkul waise hi chalta hai. Neeche "admin panel / Admin → Blog" jahan likha hai, wahan
+> Growth Engine ka Blog page samjhein. Website aur Growth Engine ka technical taalluq: Growth Engine repo ki `docs/BLOG.md`.
+
 Yeh guide shuru se aakhir tak batati hai ke naya **Blog** (`/blog`) aur **RSS feed** (`/rss.xml`) live kaise karna hai, aur har nayi post khud **LinkedIn company page** par kaise jaaye. Har step chhota hai. Upar se neeche ek ek kar ke karte jayein aur har step ke baad us ka **"Check"** zaroor karein.
 
 ---

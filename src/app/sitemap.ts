@@ -2,6 +2,7 @@ import { MetadataRoute } from "next";
 import { getApps } from "@/lib/apps-data";
 import { getPublishedPosts } from "@/lib/blog-data";
 import { SITE_URL } from "@/lib/site";
+import { redirectedPaths } from "@/lib/redirect-rules";
 
 const BASE = SITE_URL;
 
@@ -29,12 +30,14 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   let appRoutes: MetadataRoute.Sitemap = [];
   try {
     const apps = await getApps();
-    appRoutes = apps.map((app) => ({
-      url: `${BASE}/apps/${app.slug}`,
-     
-      changeFrequency: "monthly" as const,
-      priority: 0.9,
-    }));
+    // Only pages that answer 200: a withdrawn product still present in a fallback source (Firebase CMS) redirects.
+    appRoutes = apps
+      .filter((app) => !redirectedPaths.has(`/apps/${app.slug}`))
+      .map((app) => ({
+        url: `${BASE}/apps/${app.slug}`,
+        changeFrequency: "monthly" as const,
+        priority: 0.9,
+      }));
   } catch (error) {
     console.error("sitemap: failed to load apps, falling back to static routes", error);
   }

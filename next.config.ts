@@ -29,7 +29,8 @@ const nextConfig: NextConfig = {
     unoptimized: false,
   },
   compiler: {
-    removeConsole: process.env.NODE_ENV === "production",
+    // Strip console.log in production, but keep warnings and errors: server logs need them (e.g. Central fallbacks).
+    removeConsole: process.env.NODE_ENV === "production" ? { exclude: ["error", "warn"] } : false,
   },
 };
 

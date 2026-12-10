@@ -1,41 +1,27 @@
 import type { NextConfig } from "next";
-
-// Old WordPress-style URLs that Search Console reports as 404. Next strips trailing slashes before custom
-// redirects run, so "/about-us/" reaches the destination via "/about-us" (two 308s).
-const legacyRedirects: Array<[string, string]> = [
-  ["/home", "/"],
-  ["/about-us", "/about"],
-  ["/contact-us", "/contact"],
-  ["/terms-conditions", "/terms"],
-  ["/privacy-policy-2", "/privacy"],
-  ["/flacronbuild", "/apps/flacronbuild"],
-  ["/flacronconnect-ai", "/ecosystem"],
-  ["/rapidclaimpro", "/ecosystem"],
-  ["/flacronsport", "/apps/flacronsport"],
-  ["/flacronsport-daily", "/apps/flacronsport"],
-  ["/tchitaka-growth", "/apps/beingtchitaka"],
-  ["/cryptopilot-ai", "/apps/cryptopilotai"],
-  ["/flacroncv", "/apps/flacroncv"],
-  ["/apps", "/ecosystem"],
-  // Products withdrawn from the catalog until they have a live site; their old pages are indexed.
-  ["/apps/flacrongamezone", "/ecosystem"],
-  ["/apps/flacronconnect-ai", "/ecosystem"],
-  ["/apps/flacronsecure-ai", "/ecosystem"],
-  ["/apps/flacronpay", "/ecosystem"],
-  ["/apps/rapidclaimpro", "/ecosystem"],
-];
+import { legacyRedirects, GONE_PATH_PATTERN } from "./src/lib/redirect-rules";
 
 const nextConfig: NextConfig = {
   reactStrictMode: true,
+  // Next's built-in "strip the trailing slash" redirect runs before every custom redirect, which turned
+  // "/home/" into two hops ("/home/" -> "/home" -> "/"). It is switched off here and re-added as the last rule
+  // below, after the legacy rules (which each match with and without the slash) have had their turn.
+  skipTrailingSlashRedirect: true,
   async redirects() {
     return [
-      ...legacyRedirects.map(([from, to]) => ({
-        source: from,
-        destination: to,
-        permanent: true,
-      })),
+      ...legacyRedirects.flatMap(([from, to]) => [
+        { source: from, destination: to, permanent: true },
+        { source: `${from}/`, destination: to, permanent: true },
+      ]),
       // Document verification links in the "/verify/CODE" form land on the verify page with the code filled in.
       { source: "/verify/:code([A-Za-z0-9]{6,32})", destination: "/verify?code=:code", permanent: false },
+      // Same as Next's built-in rule ("/about/" -> "/about"), except for old WordPress paths: those go on to
+      // src/middleware.ts with the slash, so "/feed/" answers 410 directly instead of 308 then 410.
+      {
+        source: `/:path((?!${GONE_PATH_PATTERN})(?!\\.well-known(?:/.*)?).+)/`,
+        destination: "/:path",
+        permanent: true,
+      },
     ];
   },
   images: {

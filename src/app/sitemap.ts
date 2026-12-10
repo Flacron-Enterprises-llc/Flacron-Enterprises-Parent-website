@@ -1,5 +1,5 @@
 import { MetadataRoute } from "next";
-import { getApps } from "@/lib/apps-data";
+import { getCompleteApps } from "@/lib/apps-data";
 import { getPublishedPosts } from "@/lib/blog-data";
 import { SITE_URL } from "@/lib/site";
 import { redirectedPaths } from "@/lib/redirect-rules";
@@ -27,20 +27,17 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: `${BASE}/cookies`, changeFrequency: "yearly", priority: 0.3 },
   ];
 
-  let appRoutes: MetadataRoute.Sitemap = [];
-  try {
-    const apps = await getApps();
-    // Only pages that answer 200: a withdrawn product still present in a fallback source (Firebase CMS) redirects.
-    appRoutes = apps
-      .filter((app) => !redirectedPaths.has(`/apps/${app.slug}`))
-      .map((app) => ({
-        url: `${BASE}/apps/${app.slug}`,
-        changeFrequency: "monthly" as const,
-        priority: 0.9,
-      }));
-  } catch (error) {
-    console.error("sitemap: failed to load apps, falling back to static routes", error);
-  }
+  // No try/catch here: if Central is down with no last good catalog, getCompleteApps() throws and the sitemap
+  // answers 500, so search engines keep the previous sitemap instead of one missing live products.
+  const apps = await getCompleteApps();
+  // Only pages that answer 200: a withdrawn product still present in a fallback source (Firebase CMS) redirects.
+  const appRoutes: MetadataRoute.Sitemap = apps
+    .filter((app) => !redirectedPaths.has(`/apps/${app.slug}`))
+    .map((app) => ({
+      url: `${BASE}/apps/${app.slug}`,
+      changeFrequency: "monthly" as const,
+      priority: 0.9,
+    }));
 
   let postRoutes: MetadataRoute.Sitemap = [];
   try {

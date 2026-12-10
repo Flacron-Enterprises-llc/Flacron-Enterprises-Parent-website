@@ -12,6 +12,7 @@ export const legacyRedirects: Array<[string, string]> = [
   ["/terms-conditions", "/terms"],
   ["/privacy-policy-2", "/privacy"],
   ["/cookie-policy", "/cookies"],
+  ["/blogs", "/blog"],
   ["/flacronbuild", "/apps/flacronbuild"],
   ["/flacronconnect-ai", "/ecosystem"],
   ["/rapidclaimpro", "/ecosystem"],

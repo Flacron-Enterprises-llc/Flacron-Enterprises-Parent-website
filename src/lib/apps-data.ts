@@ -22,24 +22,60 @@ async function getFirebaseApps(): Promise<AppDefinition[] | null> {
   }
 }
 
-export async function getApps(): Promise<AppDefinition[]> {
-  const central = await getCentralCatalog<AppDefinition>();
-  if (central) return central;
-  return (await getFirebaseApps()) ?? staticApps;
+/**
+ * Thrown when a product (or the whole catalog) cannot be resolved because Central is down and no fallback has it.
+ * Pages let it surface as a server error (5xx) so search engines retry later, instead of a 404 that drops the URL.
+ */
+export class CatalogUnavailableError extends Error {
+  constructor(what: string) {
+    super(`Product catalog unavailable: ${what} (Flacron Central failed and no fallback has it)`);
+    this.name = "CatalogUnavailableError";
+  }
 }
 
+async function getFallbackApps(reason: string): Promise<AppDefinition[]> {
+  const firebase = await getFirebaseApps();
+  console.warn(`[apps-data] ${reason}; using the ${firebase ? "Firebase CMS" : "static"} product list`);
+  return firebase ?? staticApps;
+}
+
+/** The product list for grids and menus. Never throws: Central (or its last good copy), then Firebase, then static. */
+export async function getApps(): Promise<AppDefinition[]> {
+  const central = await getCentralCatalog<AppDefinition>();
+  if (central.status === "ok") return central.data;
+  if (central.status === "unconfigured") return (await getFirebaseApps()) ?? staticApps;
+  return getFallbackApps("Flacron Central catalog unavailable");
+}
+
+/**
+ * The complete product list, for the sitemap. Same sources as getApps(), but when Central is configured and failed
+ * with no last good copy, it throws CatalogUnavailableError rather than return a partial fallback list that would
+ * silently drop live products.
+ */
+export async function getCompleteApps(): Promise<AppDefinition[]> {
+  const central = await getCentralCatalog<AppDefinition>();
+  if (central.status === "ok") return central.data;
+  if (central.status === "unconfigured") return (await getFirebaseApps()) ?? staticApps;
+  throw new CatalogUnavailableError("full catalog");
+}
+
+/**
+ * One product. undefined only when it really does not exist (Central answered and no fallback has it, or Central is
+ * not configured and no fallback has it). Throws CatalogUnavailableError when Central failed and no fallback has it.
+ */
 export async function getAppBySlug(slug: string): Promise<AppDefinition | undefined> {
   const central = await getCentralCatalogItem<AppDefinition>(slug);
-  if (central) return central;
+  if (central.status === "ok") return central.data;
+
   const firebase = await getFirebaseApps();
-  if (firebase) return firebase.find((a) => a.slug === slug) ?? staticGetBySlug(slug);
-  return staticGetBySlug(slug);
+  const fallback = firebase?.find((a) => a.slug === slug) ?? staticGetBySlug(slug);
+  if (central.status === "failed") {
+    if (!fallback) throw new CatalogUnavailableError(`product "${slug}"`);
+    console.warn(`[apps-data] Flacron Central unavailable; serving "${slug}" from the ${firebase?.some((a) => a.slug === slug) ? "Firebase CMS" : "static"} list`);
+  }
+  return fallback;
 }
 
 export async function getAllSlugs(): Promise<string[]> {
-  const central = await getCentralCatalog<AppDefinition>();
-  if (central) return central.map((a) => a.slug);
-  const firebase = await getFirebaseApps();
-  if (firebase) return firebase.map((a) => a.slug);
-  return staticApps.map((a) => a.slug);
+  return (await getApps()).map((a) => a.slug);
 }

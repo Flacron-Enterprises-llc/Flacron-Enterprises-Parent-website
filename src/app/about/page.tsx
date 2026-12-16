@@ -157,6 +157,9 @@ export default async function AboutPage() {
             <Link href="/contact" className="btn btn-secondary btn-lg">
               Get In Touch <ArrowRight aria-hidden className="h-4 w-4" />
             </Link>
+            <Link href="/blog" className="link-accent inline-flex items-center gap-1.5 self-center text-sm">
+              Read the blog <ArrowRight aria-hidden className="h-4 w-4" />
+            </Link>
           </div>
         </div>
       </section>

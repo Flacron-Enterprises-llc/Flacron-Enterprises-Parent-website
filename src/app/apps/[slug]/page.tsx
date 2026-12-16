@@ -3,6 +3,8 @@ import { notFound } from "next/navigation";
 import Link from "next/link";
 import { CheckCircle2, ArrowRight, ArrowUpRight, ChevronDown, AlertTriangle, Sparkles } from "lucide-react";
 import { getApps, getAppBySlug, getAllSlugs } from "@/lib/apps-data";
+import { getPublishedPosts } from "@/lib/blog-data";
+import { postsMentioningProduct } from "@/lib/content-links";
 import { generateAppMetadata } from "@/lib/seo";
 import { getAppWebsite, websiteHost } from "@/lib/app-display";
 
@@ -15,6 +17,7 @@ import DynamicIcon from "@/components/DynamicIcon";
 import AppSchema from "@/components/AppSchema";
 import Breadcrumbs from "@/components/Breadcrumbs";
 import ProductCard from "@/components/ProductCard";
+import PostCard from "@/components/blog/PostCard";
 
 type PageProps = { params: Promise<{ slug: string }> };
 
@@ -40,7 +43,8 @@ export default async function AppPage({ params }: PageProps) {
   const website = getAppWebsite(app);
 
   // Related products: same category first, then the rest of the catalog, whatever the data source returns.
-  const allApps = await getApps();
+  const [allApps, posts] = await Promise.all([getApps(), getPublishedPosts()]);
+  const blogPosts = postsMentioningProduct(app, posts);
   const others = allApps.filter((a) => a.slug !== app.slug);
   const related = [...others.filter((a) => a.category === app.category), ...others.filter((a) => a.category !== app.category)].slice(0, 3);
 
@@ -292,6 +296,25 @@ export default async function AppPage({ params }: PageProps) {
           )}
         </div>
       </section>
+
+      {/* FROM THE BLOG: posts that name this product */}
+      {blogPosts.length > 0 && (
+        <section className="section border-t border-border">
+          <div className="container-page">
+            <div className="mb-10 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+              <h2 className="font-display text-3xl font-semibold tracking-[-0.03em] text-text sm:text-4xl">From the blog</h2>
+              <Link href="/blog" className="link-accent inline-flex items-center gap-1.5 text-sm">
+                Visit the blog <ArrowRight aria-hidden className="h-4 w-4" />
+              </Link>
+            </div>
+            <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+              {blogPosts.map((p) => (
+                <PostCard key={p.slug} post={p} />
+              ))}
+            </div>
+          </div>
+        </section>
+      )}
 
       {/* 10. RELATED PRODUCTS */}
       {related.length > 0 && (

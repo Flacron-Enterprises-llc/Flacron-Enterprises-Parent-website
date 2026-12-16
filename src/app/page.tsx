@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowRight, Search, Rocket, BarChart3, Building2, Shield, Briefcase, Lock, Trophy, Leaf, Sparkles, MessageSquareText, CalendarCheck, Check } from "lucide-react";
 import { getApps } from "@/lib/apps-data";
+import { getPublishedPosts } from "@/lib/blog-data";
 import { SITE_NAME, OG_IMAGE } from "@/lib/site";
 import HeroSection from "@/components/HeroSection";
 import SectionHeader from "@/components/SectionHeader";
@@ -11,6 +12,8 @@ import ROICalculator from "@/components/ROICalculator";
 import TrackedLink from "@/components/TrackedLink";
 import PartnerBadges from "@/components/PartnerBadges";
 import ProductCard from "@/components/ProductCard";
+import StatusBadge from "@/components/StatusBadge";
+import PostCard from "@/components/blog/PostCard";
 
 export const dynamic = "force-dynamic";
 
@@ -75,7 +78,8 @@ const faqs = [
 ];
 
 export default async function HomePage() {
-  const apps = await getApps();
+  const [apps, posts] = await Promise.all([getApps(), getPublishedPosts()]);
+  const latestPosts = posts.slice(0, 3);
   // Live products first, then the rest in catalog order.
   const featured = [...apps].sort((a, b) => Number(b.status === "live") - Number(a.status === "live")).slice(0, 6);
 
@@ -113,6 +117,34 @@ export default async function HomePage() {
                 <ProductCard app={app} showMetric />
               </FadeIn>
             ))}
+          </div>
+
+          {/* Every product in the catalog, as plain crawlable links. */}
+          <div className="mt-14 border-t border-border pt-10 sm:mt-16">
+            <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+              <h3 className="font-display text-xl font-semibold tracking-[-0.02em] text-text">All products</h3>
+              <Link href="/ecosystem" className="link-accent inline-flex items-center gap-1.5 text-sm">
+                View all products <ArrowRight aria-hidden className="h-4 w-4" />
+              </Link>
+            </div>
+            <ul className="mt-6 grid gap-x-8 gap-y-1 sm:grid-cols-2 lg:grid-cols-3">
+              {apps.map((app) => (
+                <li key={app.id}>
+                  <Link
+                    href={`/apps/${app.slug}`}
+                    className="group -mx-3 flex flex-col gap-1 rounded-xl px-3 py-3 transition-colors hover:bg-surface-muted"
+                  >
+                    <span className="flex flex-wrap items-center gap-2">
+                      <span className="font-display text-[15px] font-semibold text-text transition-colors group-hover:text-accent-text">
+                        {app.name}
+                      </span>
+                      <StatusBadge status={app.status} compact />
+                    </span>
+                    <span className="line-clamp-2 text-sm leading-relaxed text-text-secondary">{app.shortDescription}</span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
           </div>
         </div>
       </section>
@@ -242,6 +274,25 @@ export default async function HomePage() {
           </FadeIn>
         </div>
       </section>
+
+      {/* ── Latest from the blog ── */}
+      {latestPosts.length > 0 && (
+        <section className="section border-t border-border">
+          <div className="container-page">
+            <div className="flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
+              <SectionHeader eyebrow="Blog" title="Latest from the blog" className="mb-0 sm:mb-0" />
+              <Link href="/blog" className="btn btn-secondary shrink-0 self-start sm:self-auto">
+                Visit the blog <ArrowRight aria-hidden className="h-4 w-4" />
+              </Link>
+            </div>
+            <div className="mt-10 grid gap-6 sm:mt-12 sm:grid-cols-2 lg:grid-cols-3">
+              {latestPosts.map((post) => (
+                <PostCard key={post.slug} post={post} />
+              ))}
+            </div>
+          </div>
+        </section>
+      )}
 
       {/* ── Final CTA ── */}
       <section className="pb-16 sm:pb-24">

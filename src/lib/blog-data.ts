@@ -80,6 +80,8 @@ export async function getGrowthEnginePosts(): Promise<BlogPost[] | null> {
       headers: { "X-App-Key": GROWTH_ENGINE.key },
       // Matches the API's own max-age: a post published in the Growth Engine shows here within a minute.
       next: { revalidate: 60 },
+      // The homepage and every product page wait on this list: a slow Growth Engine must not hold them up.
+      signal: AbortSignal.timeout(5000),
     });
     if (!res.ok) {
       console.error("blog: Growth Engine answered", res.status);

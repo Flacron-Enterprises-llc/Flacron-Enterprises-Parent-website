@@ -53,6 +53,10 @@ export default async function EcosystemPage() {
       <section className="container-page pb-16 sm:pb-24">
         <AppGrid apps={apps} mode="full" />
 
+        <p className="mt-10 text-sm text-text-secondary">
+          <Link href="/blog" className="link-accent">Read the Flacron blog</Link>
+        </p>
+
         <div className="band mt-16 overflow-hidden rounded-[1.75rem] px-6 py-10 sm:mt-24 sm:px-12 sm:py-14">
           <div aria-hidden className="grid-lines pointer-events-none absolute inset-0 -z-10" />
           <div className="flex flex-col gap-8 lg:flex-row lg:items-center lg:justify-between">

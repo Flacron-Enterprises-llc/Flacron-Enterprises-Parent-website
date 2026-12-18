@@ -6,6 +6,9 @@ import Breadcrumbs from "@/components/Breadcrumbs";
 import PostCard, { PostMeta } from "@/components/blog/PostCard";
 import { categoryLabel, postImage } from "@/lib/blog";
 import { getPublishedPost, getPublishedPosts } from "@/lib/blog-data";
+import { getApps } from "@/lib/apps-data";
+import { productsInPost } from "@/lib/content-links";
+import StatusBadge from "@/components/StatusBadge";
 import { renderMarkdown } from "@/lib/markdown";
 import { normalizeTitle } from "@/lib/seo";
 import { SITE_NAME, SITE_URL, LOGO_PATH, absoluteUrl } from "@/lib/site";
@@ -54,7 +57,9 @@ export default async function BlogPostPage({ params }: Props) {
   if (!post) notFound();
 
   const url = absoluteUrl(`/blog/${post.slug}`);
-  const related = (await getPublishedPosts()).filter((p) => p.slug !== post.slug).slice(0, 3);
+  const [posts, apps] = await Promise.all([getPublishedPosts(), getApps()]);
+  const related = posts.filter((p) => p.slug !== post.slug).slice(0, 3);
+  const products = productsInPost(post, apps);
 
   const schema = {
     "@context": "https://schema.org",
@@ -97,6 +102,25 @@ export default async function BlogPostPage({ params }: Props) {
 
         <div className="blog-prose mx-auto mt-10 max-w-3xl" dangerouslySetInnerHTML={{ __html: renderMarkdown(post.content) }} />
 
+        {products.length > 0 && (
+          <aside aria-labelledby="products-in-post" className="mx-auto mt-12 max-w-3xl rounded-2xl border border-border bg-surface-muted p-6">
+            <h2 id="products-in-post" className="font-display text-lg font-semibold tracking-[-0.02em] text-text">Products in this post</h2>
+            <ul className="mt-4 grid gap-3 sm:grid-cols-2">
+              {products.map((app) => (
+                <li key={app.slug}>
+                  <Link href={`/apps/${app.slug}`} className="group flex flex-col gap-1">
+                    <span className="flex flex-wrap items-center gap-2">
+                      <span className="font-semibold text-text transition-colors group-hover:text-accent-text">{app.name}</span>
+                      <StatusBadge status={app.status} compact />
+                    </span>
+                    <span className="line-clamp-2 text-sm leading-relaxed text-text-secondary">{app.shortDescription}</span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </aside>
+        )}
+
         <footer className="mx-auto mt-12 max-w-3xl border-t border-border pt-6">
           {post.tags.length > 0 && (
             <ul className="flex flex-wrap gap-2">
@@ -115,6 +139,9 @@ export default async function BlogPostPage({ params }: Props) {
             </a>
             <Link href="/book-demo" className="btn btn-secondary">Book a demo</Link>
           </div>
+          <Link href="/blog" className="link-accent mt-8 inline-flex items-center gap-1.5 text-sm">
+            <ArrowLeft aria-hidden className="h-4 w-4" /> Back to blog
+          </Link>
         </footer>
       </article>
 

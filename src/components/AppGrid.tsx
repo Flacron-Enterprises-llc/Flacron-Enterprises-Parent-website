@@ -63,8 +63,11 @@ export default function AppGrid({ apps, mode = "full" }: AppGridProps) {
     });
   }, [apps, mode, selectedCategories, selectedStatuses, query]);
 
-  const displayedApps = mode === "preview" || showAll ? filteredApps : filteredApps.slice(0, INITIAL_COUNT);
-  const hasMore = mode === "full" && !showAll && filteredApps.length > INITIAL_COUNT;
+  // Every matching product is rendered, so the server HTML links to all of them; past INITIAL_COUNT the cards are only
+  // hidden with CSS until "Show more" is pressed.
+  const collapsed = mode === "full" && !showAll;
+  const visibleCount = collapsed ? Math.min(filteredApps.length, INITIAL_COUNT) : filteredApps.length;
+  const hasMore = collapsed && filteredApps.length > INITIAL_COUNT;
   const hiddenCount = filteredApps.length - INITIAL_COUNT;
 
   const toggleCategory = (c: string) => {
@@ -118,14 +121,14 @@ export default function AppGrid({ apps, mode = "full" }: AppGridProps) {
             )}
           </div>
           <p className="text-sm text-text-muted" aria-live="polite">
-            Showing {displayedApps.length} of {filteredApps.length} {filteredApps.length === 1 ? "product" : "products"}
+            Showing {visibleCount} of {filteredApps.length} {filteredApps.length === 1 ? "product" : "products"}
           </p>
         </div>
       )}
 
       <div className={cn("grid gap-5", mode === "preview" ? "grid-cols-1 sm:grid-cols-3" : "grid-cols-1 sm:grid-cols-2 lg:grid-cols-3")}>
         <AnimatePresence mode="popLayout" initial={false}>
-          {displayedApps.map((app) => (
+          {filteredApps.map((app, i) => (
             <motion.div
               key={app.slug}
               layout={!reduce}
@@ -133,7 +136,7 @@ export default function AppGrid({ apps, mode = "full" }: AppGridProps) {
               animate={{ opacity: 1, y: 0 }}
               exit={reduce ? undefined : { opacity: 0, scale: 0.98 }}
               transition={{ duration: 0.2 }}
-              className="h-full"
+              className={cn("h-full", collapsed && i >= INITIAL_COUNT && "hidden")}
             >
               <ProductCard app={app} showStack />
             </motion.div>

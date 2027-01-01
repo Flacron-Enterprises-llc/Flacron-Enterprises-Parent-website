@@ -28,7 +28,7 @@ export default async function DashboardOverviewPage({
   const activeKeys = keys.filter((k) => !k.revoked).length;
   const usedPct = quota.plan.monthlyQuota === -1 ? 0 : Math.min(100, Math.round((quota.used / quota.plan.monthlyQuota) * 100));
 
-  const curlSnippet = `curl -X POST https://flacronenterprises.com/api/v1/estimate \\
+  const curlSnippet = `curl -X POST https://www.flacronenterprises.com/api/v1/estimate \\
   -H "Authorization: Bearer <YOUR_API_KEY>" \\
   -H "Content-Type: application/json" \\
   -d '{"projectDescription": "Replace a 20x30ft asphalt shingle roof"}'`;

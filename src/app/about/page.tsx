@@ -13,7 +13,7 @@ export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
   title: "About",
-  description: "Flacron Enterprises LLC is a Brooklyn, New York software company that builds AI-powered apps, including FlacronAI, FlacronCV, Flacron Game Zone, Being Tchitaka OS and Flacron API Engine.",
+  description: "Flacron Enterprises LLC is a Brooklyn, New York software company building AI-powered apps, including FlacronAI, FlacronCV and Being Tchitaka OS.",
   alternates: { canonical: "/about" },
   openGraph: {
     type: "website",

@@ -1,4 +1,5 @@
-const SITE_URL = "https://flacronenterprises.com";
+import { SITE_URL } from "@/lib/site";
+
 const LOGO_URL = `${SITE_URL}/logo.png`;
 
 const COLORS = {

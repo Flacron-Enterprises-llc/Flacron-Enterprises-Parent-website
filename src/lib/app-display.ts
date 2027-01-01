@@ -15,6 +15,13 @@ import {
 import { APP_CATEGORIES, type AppCategory, type AppDefinition } from "@/data/apps";
 import { productWebsites } from "@/data/product-websites";
 
+/** The few product fields the menu and search need: the full records would add all page copy to every page's HTML. */
+export type NavApp = Pick<AppDefinition, "id" | "slug" | "name" | "tagline" | "category" | "status" | "logoUrl">;
+
+export function toNavApp({ id, slug, name, tagline, category, status, logoUrl }: AppDefinition): NavApp {
+  return { id, slug, name, tagline, category, status, logoUrl };
+}
+
 /** Only absolute http(s) URLs are rendered as links/images; anything else is ignored. */
 export function safeHttpUrl(value: string | undefined | null): string | undefined {
   if (!value) return undefined;

@@ -4,6 +4,7 @@ import Link from "next/link";
 import Script from "next/script";
 import Navbar from "@/components/Navbar";
 import { getApps } from "@/lib/apps-data";
+import { toNavApp } from "@/lib/app-display";
 import { ThemeProvider } from "@/components/ThemeProvider";
 import { ToastProvider } from "@/components/ToastProvider";
 import ScrollProgress from "@/components/ScrollProgress";
@@ -148,7 +149,7 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
         <ThemeProvider>
           <ToastProvider>
             <ScrollProgress />
-            <Navbar apps={apps} />
+            <Navbar apps={apps.map(toNavApp)} />
             <Breadcrumbs />
             <main id="main" className="flex-1">{children}</main>
             <BackToTop />

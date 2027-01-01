@@ -2,9 +2,8 @@
 
 import { useState, useEffect, useRef } from "react";
 import { useRouter } from "next/navigation";
-import { motion, AnimatePresence } from "framer-motion";
 import { Search, X, ArrowRight, Layers, Lightbulb, Building2, Handshake, Info, Mail, Bot } from "lucide-react";
-import type { AppDefinition } from "@/data/apps";
+import type { NavApp } from "@/lib/app-display";
 import AppLogo from "./AppLogo";
 
 const staticLinks = [
@@ -20,7 +19,7 @@ const staticLinks = [
 interface SearchModalProps {
   open: boolean;
   onClose: () => void;
-  apps: AppDefinition[];
+  apps: NavApp[];
 }
 
 export default function SearchModal({ open, onClose, apps }: SearchModalProps) {
@@ -62,26 +61,18 @@ export default function SearchModal({ open, onClose, apps }: SearchModalProps) {
   function go(href: string) { router.push(href); onClose(); }
 
   return (
-    <AnimatePresence>
+    <>
       {open && (
         <>
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 0.15 }}
-            className="fixed inset-0 z-[70] bg-[#020817]/50 backdrop-blur-sm"
+          <div
+            className="fade-in-fast fixed inset-0 z-[70] bg-[#020817]/50 backdrop-blur-sm"
             onClick={onClose}
           />
-          <motion.div
-            initial={{ opacity: 0, scale: 0.96, y: -12 }}
-            animate={{ opacity: 1, scale: 1, y: 0 }}
-            exit={{ opacity: 0, scale: 0.96, y: -12 }}
-            transition={{ duration: 0.18, ease: "easeOut" }}
+          <div
             role="dialog"
             aria-modal="true"
             aria-label="Search"
-            className="search-modal fixed inset-x-4 top-20 z-[71] mx-auto max-w-xl overflow-hidden rounded-2xl border border-border bg-surface-raised shadow-lg"
+            className="search-modal menu-in fixed inset-x-4 top-20 z-[71] mx-auto max-w-xl overflow-hidden rounded-2xl border border-border bg-surface-raised shadow-lg"
           >
             {/* Input */}
             <div className="flex items-center gap-3 border-b border-border px-4 py-3">
@@ -145,9 +136,9 @@ export default function SearchModal({ open, onClose, apps }: SearchModalProps) {
                 <p className="px-4 py-8 text-center text-sm text-text-muted">No results for &ldquo;{query}&rdquo;</p>
               )}
             </div>
-          </motion.div>
+          </div>
         </>
       )}
-    </AnimatePresence>
+    </>
   );
 }

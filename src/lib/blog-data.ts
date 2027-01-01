@@ -116,9 +116,28 @@ export async function getAllPostsRaw(): Promise<BlogPost[] | null> {
   }
 }
 
+const LEGACY_TTL_MS = 60_000;
+let legacyCache: { at: number; posts: BlogPost[] } | null = null;
+let legacyLoad: Promise<BlogPost[] | null> | null = null;
+
+/**
+ * Firestore posts for public pages, kept in memory. The collection is finished (new posts are written in the Growth
+ * Engine), so once loaded, a page never waits for Firestore again: an old copy is served while a new one loads.
+ */
+async function getLegacyPosts(): Promise<BlogPost[] | null> {
+  if (legacyCache && Date.now() - legacyCache.at < LEGACY_TTL_MS) return legacyCache.posts;
+  legacyLoad ??= getAllPostsRaw()
+    .then((posts) => {
+      if (posts) legacyCache = { at: Date.now(), posts };
+      return posts;
+    })
+    .finally(() => { legacyLoad = null; });
+  return legacyCache ? legacyCache.posts : legacyLoad;
+}
+
 /** Published posts whose date has arrived, newest first: Growth Engine posts plus earlier Firestore posts. */
 export async function getPublishedPosts(): Promise<BlogPost[]> {
-  const [growth, legacy] = await Promise.all([getGrowthEnginePosts(), getAllPostsRaw()]);
+  const [growth, legacy] = await Promise.all([getGrowthEnginePosts(), getLegacyPosts()]);
   const bySlug = new Map<string, BlogPost>();
   for (const p of (legacy ?? []).filter((x) => isLive(x))) bySlug.set(p.slug, p);
   for (const p of growth ?? []) bySlug.set(p.slug, p);

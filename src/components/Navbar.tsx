@@ -3,9 +3,8 @@
 import { useState, useEffect, useRef, useCallback } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
 import { Menu, X, ChevronDown, ArrowRight, Search, Bot, Factory, Handshake, Building2, Mail } from "lucide-react";
-import type { AppDefinition } from "@/data/apps";
+import type { NavApp } from "@/lib/app-display";
 import AppLogo from "./AppLogo";
 import StatusBadge from "./StatusBadge";
 import SearchModal from "./SearchModal";
@@ -33,7 +32,7 @@ function isActive(pathname: string, href: string) {
   return pathname === href || pathname.startsWith(`${href}/`);
 }
 
-export default function Navbar({ apps }: { apps: AppDefinition[] }) {
+export default function Navbar({ apps }: { apps: NavApp[] }) {
   const [scrolled, setScrolled] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [megaOpen, setMegaOpen] = useState(false);
@@ -43,7 +42,6 @@ export default function Navbar({ apps }: { apps: AppDefinition[] }) {
   const megaRef = useRef<HTMLDivElement>(null);
   const moreRef = useRef<HTMLLIElement>(null);
   const moreActive = moreLinks.some((l) => isActive(pathname, l.href));
-  const reduceMotion = useReducedMotion();
 
   useEffect(() => {
     function onScroll() { setScrolled(window.scrollY > 8); }
@@ -96,8 +94,6 @@ export default function Navbar({ apps }: { apps: AppDefinition[] }) {
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, [openSearch]);
-
-  const fade = reduceMotion ? { duration: 0 } : { duration: 0.18, ease: [0.16, 1, 0.3, 1] as const };
 
   return (
     <>
@@ -156,15 +152,10 @@ export default function Navbar({ apps }: { apps: AppDefinition[] }) {
                 <ChevronDown className={cn("h-4 w-4 transition-transform duration-200", moreOpen && "rotate-180")} />
                 {moreActive && !moreOpen && <span aria-hidden className="absolute inset-x-3 -bottom-[13px] h-0.5 rounded-full bg-accent" />}
               </button>
-              <AnimatePresence>
                 {moreOpen && (
-                  <motion.div
+                  <div
                     id="more-menu"
-                    initial={{ opacity: 0, y: -6 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    exit={{ opacity: 0, y: -6 }}
-                    transition={fade}
-                    className="absolute left-0 top-full mt-3 w-80 rounded-2xl border border-border bg-surface-raised p-2 shadow-lg"
+                    className="menu-in absolute left-0 top-full mt-3 w-80 rounded-2xl border border-border bg-surface-raised p-2 shadow-lg"
                   >
                     {moreLinks.map(({ label, href, desc, icon: Icon }) => {
                       const active = isActive(pathname, href);
@@ -186,9 +177,8 @@ export default function Navbar({ apps }: { apps: AppDefinition[] }) {
                         </Link>
                       );
                     })}
-                  </motion.div>
+                  </div>
                 )}
-              </AnimatePresence>
             </li>
           </ul>
 
@@ -232,15 +222,10 @@ export default function Navbar({ apps }: { apps: AppDefinition[] }) {
             </TrackedLink>
 
             {/* Products mega menu */}
-            <AnimatePresence>
               {megaOpen && (
-                <motion.div
+                <div
                   id="products-menu"
-                  initial={{ opacity: 0, y: -6 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: -6 }}
-                  transition={fade}
-                  className="absolute inset-x-0 top-16 border-b border-border bg-surface-raised shadow-lg"
+                  className="menu-in absolute inset-x-0 top-16 border-b border-border bg-surface-raised shadow-lg"
                 >
                   <div className="container-page grid grid-cols-4 gap-8 py-7">
                     <div className="col-span-3">
@@ -289,9 +274,8 @@ export default function Navbar({ apps }: { apps: AppDefinition[] }) {
                       </Link>
                     </div>
                   </div>
-                </motion.div>
+                </div>
               )}
-            </AnimatePresence>
           </div>
 
           {/* Mobile */}
@@ -315,15 +299,10 @@ export default function Navbar({ apps }: { apps: AppDefinition[] }) {
       </header>
 
       {/* Mobile menu — outside <header> so the header's backdrop-filter doesn't trap this fixed element */}
-      <AnimatePresence>
         {mobileOpen && (
-          <motion.div
+          <div
             id="mobile-menu"
-            initial={{ opacity: 0, y: -8 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -8 }}
-            transition={fade}
-            className="fixed inset-x-0 bottom-0 top-16 z-50 flex flex-col overflow-y-auto border-t border-border bg-bg xl:hidden"
+            className="menu-in fixed inset-x-0 bottom-0 top-16 z-50 flex flex-col overflow-y-auto border-t border-border bg-bg xl:hidden"
           >
             <div className="container-page space-y-1 py-5">
               {[{ label: "Home", href: "/" }, ...navLinks, ...moreLinks].map(({ label, href }) => {
@@ -373,9 +352,8 @@ export default function Navbar({ apps }: { apps: AppDefinition[] }) {
                 </Link>
               </div>
             </div>
-          </motion.div>
+          </div>
         )}
-      </AnimatePresence>
     </>
   );
 }

@@ -480,6 +480,12 @@
   .radar { animation: none; }
 }
 
+/* ─── Menus, search and toasts ─── */
+@keyframes menu-in { from { opacity: 0; transform: translateY(-6px); } }
+@keyframes fade-in-fast { from { opacity: 0; } }
+.menu-in { animation: menu-in 180ms var(--ease); }
+.fade-in-fast { animation: fade-in-fast 150ms ease-out; }
+
 /* ─── Shimmer (loading skeletons) ─── */
 @keyframes shimmer {
   0% { background-position: -200% 0; }

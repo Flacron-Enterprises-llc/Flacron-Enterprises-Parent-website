@@ -10,7 +10,7 @@ import { getApps } from "@/lib/apps-data";
 import { productsInPost } from "@/lib/content-links";
 import StatusBadge from "@/components/StatusBadge";
 import { renderMarkdown } from "@/lib/markdown";
-import { normalizeTitle } from "@/lib/seo";
+import { fitDescription, normalizeTitle, pageTitleMetadata } from "@/lib/seo";
 import { SITE_NAME, SITE_URL, LOGO_PATH, absoluteUrl } from "@/lib/site";
 
 export const revalidate = 300;
@@ -26,8 +26,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const image = postImage(post);
   const path = `/blog/${post.slug}`;
   return {
-    title,
-    description: post.excerpt,
+    title: pageTitleMetadata(title),
+    description: fitDescription(post.excerpt),
     keywords: post.tags,
     authors: [{ name: post.author }],
     alternates: {
